@@ -1,0 +1,21 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../repositories/board_repository.dart';
+import '../../repositories/column_repository.dart';
+import '../../repositories/daily_task_repository.dart';
+import '../../repositories/task_repository.dart';
+import '../../services/api_client.dart';
+
+final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
+
+final boardRepositoryProvider =
+    Provider<BoardRepository>((ref) => BoardRepository(ref.watch(apiClientProvider)));
+
+final columnRepositoryProvider =
+    Provider<ColumnRepository>((ref) => ColumnRepository(ref.watch(apiClientProvider)));
+
+final taskRepositoryProvider =
+    Provider<TaskRepository>((ref) => TaskRepository(ref.watch(apiClientProvider)));
+
+final dailyTaskRepositoryProvider =
+    Provider<DailyTaskRepository>((ref) => DailyTaskRepository(ref.watch(apiClientProvider)));

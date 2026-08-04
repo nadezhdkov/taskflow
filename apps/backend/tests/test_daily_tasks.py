@@ -1,0 +1,42 @@
+from datetime import date, timedelta
+
+
+async def _create_task(client, board_id, column_id, due_date: str | None) -> dict:
+    payload = {"title": "T", "column_id": column_id}
+    if due_date:
+        payload["due_date"] = due_date
+    return (await client.post(f"/boards/{board_id}/tasks", json=payload)).json()
+
+
+async def test_today_overdue_upcoming(client, seeded_user_id):
+    board = (await client.post("/boards", json={"name": "Board"})).json()
+    column = (await client.post(f"/boards/{board['id']}/columns", json={"name": "Backlog"})).json()
+
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    tomorrow = today + timedelta(days=1)
+
+    today_task = await _create_task(client, board["id"], column["id"], today.isoformat())
+    overdue_task = await _create_task(client, board["id"], column["id"], yesterday.isoformat())
+    upcoming_task = await _create_task(client, board["id"], column["id"], tomorrow.isoformat())
+
+    today_resp = await client.get("/tasks/today")
+    assert {t["id"] for t in today_resp.json()} == {today_task["id"]}
+
+    overdue_resp = await client.get("/tasks/overdue")
+    assert {t["id"] for t in overdue_resp.json()} == {overdue_task["id"]}
+
+    upcoming_resp = await client.get("/tasks/upcoming")
+    assert {t["id"] for t in upcoming_resp.json()} == {upcoming_task["id"]}
+
+
+async def test_completed_overdue_task_excluded(client, seeded_user_id):
+    board = (await client.post("/boards", json={"name": "Board"})).json()
+    column = (await client.post(f"/boards/{board['id']}/columns", json={"name": "Backlog"})).json()
+    yesterday = (date.today() - timedelta(days=1)).isoformat()
+
+    task = await _create_task(client, board["id"], column["id"], yesterday)
+    await client.patch(f"/tasks/{task['id']}", json={"completed": True})
+
+    overdue_resp = await client.get("/tasks/overdue")
+    assert task["id"] not in {t["id"] for t in overdue_resp.json()}

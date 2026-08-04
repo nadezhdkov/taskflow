@@ -1,0 +1,36 @@
+# Python / backend
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+.uv/
+apps/backend/.env
+
+# Alembic
+apps/backend/**/__pycache__/
+
+# Flutter / Dart / frontend
+apps/frontend/.dart_tool/
+apps/frontend/.flutter-plugins
+apps/frontend/.flutter-plugins-dependencies
+apps/frontend/.pub-cache/
+apps/frontend/.pub/
+apps/frontend/build/
+apps/frontend/web/.last_build_id
+
+# Env files (keep .env.example tracked)
+.env
+*.env
+.env.example
+
+# Docker local data
+infrastructure/docker/pgdata/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
