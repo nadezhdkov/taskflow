@@ -4,14 +4,20 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.board import Board
+from app.models.board_member import BoardMember
 
 
 async def get_by_id(db: AsyncSession, board_id: uuid.UUID) -> Board | None:
     return await db.get(Board, board_id)
 
 
-async def list_by_owner(db: AsyncSession, owner_id: uuid.UUID) -> list[Board]:
-    result = await db.execute(select(Board).where(Board.owner_id == owner_id).order_by(Board.created_at))
+async def list_for_member(db: AsyncSession, user_id: uuid.UUID) -> list[Board]:
+    result = await db.execute(
+        select(Board)
+        .join(BoardMember, BoardMember.board_id == Board.id)
+        .where(BoardMember.user_id == user_id)
+        .order_by(Board.created_at)
+    )
     return list(result.scalars().all())
 
 

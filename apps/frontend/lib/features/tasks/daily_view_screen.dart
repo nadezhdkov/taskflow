@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/config/providers.dart';
-import '../../core/theme/priority_color.dart';
 import '../../core/theme/taskflow_colors.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/widgets/app_icon.dart';
 import '../../models/task.dart';
+import 'task_detail_dialog.dart';
 import 'task_providers.dart';
+import 'widgets/completion_checkbox.dart';
 
 class DailyViewScreen extends ConsumerWidget {
   const DailyViewScreen({super.key});
@@ -72,29 +72,18 @@ class _DailyItem extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          InkWell(
+          CompletionCheckbox(
+            completed: task.isCompleted,
             onTap: () async {
               await ref.read(taskRepositoryProvider).updateTask(task.id, completed: !task.isCompleted);
               ref.invalidate(todayTasksProvider);
               ref.invalidate(overdueTasksProvider);
             },
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFF888888), width: 2),
-                borderRadius: BorderRadius.circular(7),
-                color: task.isCompleted ? const Color(0xFF808084) : TaskFlowColors.surfaceCard,
-              ),
-              child: task.isCompleted
-                  ? const Icon(Icons.check, size: 16, color: Colors.white)
-                  : null,
-            ),
           ),
           const SizedBox(width: 15),
           Expanded(
             child: InkWell(
-              onTap: () => context.go('/boards/${task.boardId}/tasks/${task.id}'),
+              onTap: () => showTaskDetailDialog(context, boardId: task.boardId, taskId: task.id),
               child: Text(task.title, style: const TextStyle(fontSize: 18)),
             ),
           ),
@@ -105,12 +94,6 @@ class _DailyItem extends ConsumerWidget {
               const SizedBox(width: 8),
               Text(overdue ? 'Atrasada' : 'Hoje',
                   style: TextStyle(color: overdue ? TaskFlowColors.priorityUrgent : TaskFlowColors.textSecondary)),
-              const SizedBox(width: 9),
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(color: priorityColor(task.priority.name), shape: BoxShape.circle),
-              ),
             ],
           ),
         ],

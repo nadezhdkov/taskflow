@@ -10,6 +10,10 @@ apps/backend/.env
 # Alembic
 apps/backend/**/__pycache__/
 
+# Uploaded banner images (local dev storage)
+apps/backend/uploads/*
+!apps/backend/uploads/.gitkeep
+
 # Flutter / Dart / frontend
 apps/frontend/.dart_tool/
 apps/frontend/.flutter-plugins
@@ -34,3 +38,6 @@ infrastructure/docker/pgdata/
 
 # OS
 .DS_Store
+
+# AI
+.claude

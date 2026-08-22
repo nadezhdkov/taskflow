@@ -4,7 +4,6 @@ from datetime import date
 from sqlalchemy import asc, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.board import Board
 from app.models.task import Task
 
 # Allowlist: only these columns may be used for dynamic ORDER BY, never a raw
@@ -69,23 +68,33 @@ async def set_completed_at(db: AsyncSession, task: Task, completed_at: object) -
     return task
 
 
+async def set_assignee(db: AsyncSession, task: Task, assignee_id: uuid.UUID | None) -> Task:
+    task.assignee_id = assignee_id
+    await db.commit()
+    await db.refresh(task)
+    return task
+
+
 async def delete(db: AsyncSession, task: Task) -> None:
     await db.delete(task)
     await db.commit()
 
 
-def _owned_query(user_id: uuid.UUID):
-    return select(Task).join(Board, Task.board_id == Board.id).where(Board.owner_id == user_id)
+def _assigned_query(user_id: uuid.UUID):
+    # "Minhas tarefas" na Visão Diária agora significa "atribuídas a mim" —
+    # faz sentido num board compartilhado, onde eu posso ter acesso a boards
+    # sem ser o responsável por toda tarefa neles.
+    return select(Task).where(Task.assignee_id == user_id)
 
 
 async def list_today(db: AsyncSession, user_id: uuid.UUID, today: date) -> list[Task]:
-    query = _owned_query(user_id).where(Task.due_date == today).order_by(Task.priority)
+    query = _assigned_query(user_id).where(Task.due_date == today).order_by(Task.priority)
     return list((await db.execute(query)).scalars().all())
 
 
 async def list_overdue(db: AsyncSession, user_id: uuid.UUID, today: date) -> list[Task]:
     query = (
-        _owned_query(user_id)
+        _assigned_query(user_id)
         .where(Task.due_date < today, Task.completed_at.is_(None))
         .order_by(Task.due_date)
     )
@@ -93,5 +102,5 @@ async def list_overdue(db: AsyncSession, user_id: uuid.UUID, today: date) -> lis
 
 
 async def list_upcoming(db: AsyncSession, user_id: uuid.UUID, today: date) -> list[Task]:
-    query = _owned_query(user_id).where(Task.due_date > today).order_by(Task.due_date)
+    query = _assigned_query(user_id).where(Task.due_date > today).order_by(Task.due_date)
     return list((await db.execute(query)).scalars().all())

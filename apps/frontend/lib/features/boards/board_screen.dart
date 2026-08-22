@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/taskflow_colors.dart';
 import 'board_providers.dart';
 import 'widgets/add_column_slot.dart';
+import 'widgets/board_members_panel.dart';
 import 'widgets/kanban_column.dart';
 
 class BoardScreen extends ConsumerWidget {
@@ -21,12 +22,24 @@ class BoardScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('TaskFlow', style: TextStyle(fontSize: 29)),
-                Text('Projeto pessoal de produtividade', style: TextStyle(color: TaskFlowColors.textSecondary)),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(state.board.name, style: const TextStyle(fontSize: 29)),
+                        if (state.board.description != null)
+                          Text(state.board.description!, style: const TextStyle(color: TaskFlowColors.textSecondary)),
+                      ],
+                    ),
+                  ),
+                  BoardMembersButton(boardId: boardId),
+                ],
+              ),
             ),
             const SizedBox(height: 25),
             Expanded(
@@ -37,7 +50,12 @@ class BoardScreen extends ConsumerWidget {
                   children: [
                     ...state.columns.map((c) => Padding(
                           padding: const EdgeInsets.only(right: 15),
-                          child: KanbanColumn(boardId: boardId, column: c, tasks: state.tasksFor(c.id)),
+                          child: KanbanColumn(
+                            boardId: boardId,
+                            column: c,
+                            tasks: state.tasksFor(c.id),
+                            allColumns: state.columns,
+                          ),
                         )),
                     AddColumnSlot(boardId: boardId),
                   ],
