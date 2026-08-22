@@ -24,9 +24,22 @@ services:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-taskflow}:${POSTGRES_PASSWORD:-taskflow}@postgres:5432/${POSTGRES_DB:-taskflow}
     ports:
       - "${API_PORT:-8000}:8000"
+    volumes:
+      - taskflow_uploads:/app/uploads
     depends_on:
       postgres:
         condition: service_healthy
 
+  web:
+    build:
+      context: ./apps/frontend
+      args:
+        API_BASE_URL: ${API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    depends_on:
+      - api
+
 volumes:
   taskflow_postgres:
+  taskflow_uploads:

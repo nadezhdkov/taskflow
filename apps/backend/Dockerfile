@@ -9,7 +9,8 @@ RUN uv sync --no-dev --no-install-project
 
 COPY . .
 RUN uv sync --no-dev
+RUN chmod +x docker-entrypoint.sh
 
 EXPOSE 8000
 
-CMD ["uv", "run", "fastapi", "run", "app/main.py", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["./docker-entrypoint.sh"]
