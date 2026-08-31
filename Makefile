@@ -118,8 +118,11 @@ info:
 	@printf "\n"
 
 # ── Infraestrutura (Docker) ─────────────────────────────────
+# --build garante que api/web sempre reflitam o código atual — sem isso o
+# compose reaproveita a imagem antiga e o app roda uma versão desatualizada
+# em silêncio (sem erro, só bugs difíceis de explicar).
 up:
-	docker compose up -d
+	docker compose up -d --build
 
 down:
 	docker compose down
