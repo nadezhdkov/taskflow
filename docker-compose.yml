@@ -35,10 +35,19 @@ services:
       context: ./apps/frontend
       args:
         API_BASE_URL: ${API_BASE_URL:-http://localhost:8000}
+        EXCALIDRAW_URL: ${EXCALIDRAW_URL:-http://localhost:5001}
     ports:
       - "${WEB_PORT:-3000}:80"
     depends_on:
       - api
+
+  # Quadro de desenho livre (item "Desenhos" no menu) — self-host do próprio
+  # cliente do Excalidraw. Sem backend/volume: o estado do desenho fica no
+  # localStorage do navegador, escopado a esta origem (não é salvo no Postgres).
+  excalidraw:
+    image: excalidraw/excalidraw:latest
+    ports:
+      - "${EXCALIDRAW_PORT:-5001}:80"
 
 volumes:
   taskflow_postgres:
