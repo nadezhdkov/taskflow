@@ -59,6 +59,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskTitleHint => 'Título da tarefa';
 
   @override
+  String get importMarkdownTooltip => 'Importar .md';
+
+  @override
+  String get importingMarkdown => 'Importando arquivo...';
+
+  @override
+  String get untitledTask => 'Sem título';
+
+  @override
+  String get checklistSectionTitle => 'Checklist';
+
+  @override
   String get create => 'Criar';
 
   @override
@@ -128,6 +140,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get newSubProject => 'Novo subprojeto';
+
+  @override
+  String get addSubProjectTooltip => 'Adicionar subprojeto';
+
+  @override
+  String get subProjectNameHint => 'Nome do subprojeto';
+
+  @override
   String get deleteProjectTooltip => 'Excluir projeto';
 
   @override
@@ -185,6 +206,25 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dica: pressione Enter para novo parágrafo, Shift+Enter para quebra de linha.';
 
   @override
+  String get expandDescription => 'Expandir descrição';
+
+  @override
+  String get collapseDescription => 'Recolher descrição';
+
+  @override
+  String get editTable => 'Editar tabela';
+
+  @override
+  String get editTableHint =>
+      'Uma linha por linha da tabela, células separadas por \"|\" — a primeira linha é o cabeçalho.';
+
+  @override
+  String get editCodeBlock => 'Editar bloco de código';
+
+  @override
+  String get codeLanguageLabel => 'Linguagem';
+
+  @override
   String get commentsSectionTitle => 'Comentários e atividade';
 
   @override
@@ -234,6 +274,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get selectColor => 'Selecionar uma cor';
+
+  @override
+  String get customColor => 'Cor personalizada';
+
+  @override
+  String get useColor => 'Usar esta cor';
 
   @override
   String get addColumnDialogTitle => 'Adicionar coluna';

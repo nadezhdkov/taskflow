@@ -194,6 +194,30 @@ abstract class AppLocalizations {
   /// **'Título da tarefa'**
   String get taskTitleHint;
 
+  /// No description provided for @importMarkdownTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar .md'**
+  String get importMarkdownTooltip;
+
+  /// No description provided for @importingMarkdown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importando arquivo...'**
+  String get importingMarkdown;
+
+  /// No description provided for @untitledTask.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem título'**
+  String get untitledTask;
+
+  /// No description provided for @checklistSectionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Checklist'**
+  String get checklistSectionTitle;
+
   /// No description provided for @create.
   ///
   /// In pt, this message translates to:
@@ -308,6 +332,24 @@ abstract class AppLocalizations {
   /// **'{percent}% completo'**
   String percentComplete(int percent);
 
+  /// No description provided for @newSubProject.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo subprojeto'**
+  String get newSubProject;
+
+  /// No description provided for @addSubProjectTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar subprojeto'**
+  String get addSubProjectTooltip;
+
+  /// No description provided for @subProjectNameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do subprojeto'**
+  String get subProjectNameHint;
+
   /// No description provided for @deleteProjectTooltip.
   ///
   /// In pt, this message translates to:
@@ -391,6 +433,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Dica: pressione Enter para novo parágrafo, Shift+Enter para quebra de linha.'**
   String get descriptionHint;
+
+  /// No description provided for @expandDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Expandir descrição'**
+  String get expandDescription;
+
+  /// No description provided for @collapseDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recolher descrição'**
+  String get collapseDescription;
+
+  /// No description provided for @editTable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar tabela'**
+  String get editTable;
+
+  /// No description provided for @editTableHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma linha por linha da tabela, células separadas por \"|\" — a primeira linha é o cabeçalho.'**
+  String get editTableHint;
+
+  /// No description provided for @editCodeBlock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Editar bloco de código'**
+  String get editCodeBlock;
+
+  /// No description provided for @codeLanguageLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linguagem'**
+  String get codeLanguageLabel;
 
   /// No description provided for @commentsSectionTitle.
   ///
@@ -493,6 +571,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Selecionar uma cor'**
   String get selectColor;
+
+  /// No description provided for @customColor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor personalizada'**
+  String get customColor;
+
+  /// No description provided for @useColor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar esta cor'**
+  String get useColor;
 
   /// No description provided for @addColumnDialogTitle.
   ///

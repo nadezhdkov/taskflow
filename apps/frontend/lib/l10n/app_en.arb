@@ -19,6 +19,10 @@
 
   "newTaskTitle": "New task",
   "taskTitleHint": "Task title",
+  "importMarkdownTooltip": "Import .md",
+  "importingMarkdown": "Importing file...",
+  "untitledTask": "Untitled",
+  "checklistSectionTitle": "Checklist",
   "create": "Create",
   "renameColumnTitle": "Rename column",
   "columnNameHint": "Column name",
@@ -39,6 +43,9 @@
   "newProject": "New project",
   "boardNameHint": "Board name",
   "percentComplete": "{percent}% complete",
+  "newSubProject": "New sub-project",
+  "addSubProjectTooltip": "Add sub-project",
+  "subProjectNameHint": "Sub-project name",
   "deleteProjectTooltip": "Delete project",
   "deleteProjectConfirmTitle": "Delete project?",
   "deleteProjectConfirmBody": "This will delete \"{name}\" and all its columns and tasks. This can't be undone.",
@@ -57,6 +64,12 @@
 
   "descriptionPlaceholder": "Add a more detailed description...",
   "descriptionHint": "Tip: press Enter for a new paragraph, Shift+Enter for a line break.",
+  "expandDescription": "Expand description",
+  "collapseDescription": "Collapse description",
+  "editTable": "Edit table",
+  "editTableHint": "One table row per line, cells separated by \"|\" — the first line is the header.",
+  "editCodeBlock": "Edit code block",
+  "codeLanguageLabel": "Language",
 
   "commentsSectionTitle": "Comments and activity",
   "commentHint": "Write a comment...",
@@ -78,6 +91,8 @@
   "createNewLabel": "Create a new label",
   "titleFieldLabel": "Title",
   "selectColor": "Select a color",
+  "customColor": "Custom color",
+  "useColor": "Use this color",
 
   "addColumnDialogTitle": "Add column",
   "addColumnSlotLabel": "+ Add column",

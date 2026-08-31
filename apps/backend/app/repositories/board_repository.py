@@ -10,8 +10,12 @@ async def get_by_id(db: AsyncSession, board_id: uuid.UUID) -> Board | None:
     return await db.get(Board, board_id)
 
 
-async def list_for_owner(db: AsyncSession, user_id: uuid.UUID) -> list[Board]:
-    result = await db.execute(select(Board).where(Board.owner_id == user_id).order_by(Board.created_at))
+async def list_for_owner(db: AsyncSession, user_id: uuid.UUID, parent_board_id: uuid.UUID | None) -> list[Board]:
+    result = await db.execute(
+        select(Board)
+        .where(Board.owner_id == user_id, Board.parent_board_id == parent_board_id)
+        .order_by(Board.created_at)
+    )
     return list(result.scalars().all())
 
 

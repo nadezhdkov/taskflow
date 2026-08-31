@@ -6,8 +6,11 @@ class BoardRepository {
 
   BoardRepository(this._api);
 
-  Future<List<Board>> getBoards() async {
-    final data = await _api.get('/boards') as List;
+  Future<List<Board>> getBoards({String? parentBoardId}) async {
+    final data = await _api.get(
+      '/boards',
+      query: parentBoardId != null ? {'parent_board_id': parentBoardId} : null,
+    ) as List;
     return data.map((e) => Board.fromJson(e as Map<String, dynamic>)).toList();
   }
 
@@ -16,18 +19,26 @@ class BoardRepository {
     return Board.fromJson(data);
   }
 
-  Future<Board> createBoard({required String name, String? description}) async {
+  Future<Board> createBoard({
+    required String name,
+    String? description,
+    String? parentBoardId,
+    String? color,
+  }) async {
     final data = await _api.post('/boards', {
       'name': name,
       if (description != null) 'description': description,
+      if (parentBoardId != null) 'parent_board_id': parentBoardId,
+      if (color != null) 'color': color,
     }) as Map<String, dynamic>;
     return Board.fromJson(data);
   }
 
-  Future<Board> updateBoard(String id, {String? name, String? description}) async {
+  Future<Board> updateBoard(String id, {String? name, String? description, String? color}) async {
     final data = await _api.patch('/boards/$id', {
       if (name != null) 'name': name,
       if (description != null) 'description': description,
+      if (color != null) 'color': color,
     }) as Map<String, dynamic>;
     return Board.fromJson(data);
   }

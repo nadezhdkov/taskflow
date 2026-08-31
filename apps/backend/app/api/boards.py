@@ -13,10 +13,11 @@ router = APIRouter(tags=["boards"])
 
 @router.get("/boards", response_model=list[BoardRead])
 async def list_boards(
+    parent_board_id: uuid.UUID | None = None,
     db: AsyncSession = Depends(get_db_session),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ) -> list[Board]:
-    return await board_service.list_boards(db, user_id)
+    return await board_service.list_boards(db, user_id, parent_board_id)
 
 
 @router.post("/boards", response_model=BoardRead, status_code=201)

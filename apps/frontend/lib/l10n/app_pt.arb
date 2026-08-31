@@ -20,6 +20,10 @@
 
   "newTaskTitle": "Nova tarefa",
   "taskTitleHint": "Título da tarefa",
+  "importMarkdownTooltip": "Importar .md",
+  "importingMarkdown": "Importando arquivo...",
+  "untitledTask": "Sem título",
+  "checklistSectionTitle": "Checklist",
   "create": "Criar",
   "renameColumnTitle": "Renomear coluna",
   "columnNameHint": "Nome da coluna",
@@ -43,6 +47,9 @@
   "boardNameHint": "Nome do board",
   "percentComplete": "{percent}% completo",
   "@percentComplete": {"placeholders": {"percent": {"type": "int"}}},
+  "newSubProject": "Novo subprojeto",
+  "addSubProjectTooltip": "Adicionar subprojeto",
+  "subProjectNameHint": "Nome do subprojeto",
   "deleteProjectTooltip": "Excluir projeto",
   "deleteProjectConfirmTitle": "Excluir projeto?",
   "deleteProjectConfirmBody": "Isso vai apagar \"{name}\" e todas as colunas e tarefas dele. Essa ação não pode ser desfeita.",
@@ -65,6 +72,12 @@
 
   "descriptionPlaceholder": "Adicionar descrição mais detalhada...",
   "descriptionHint": "Dica: pressione Enter para novo parágrafo, Shift+Enter para quebra de linha.",
+  "expandDescription": "Expandir descrição",
+  "collapseDescription": "Recolher descrição",
+  "editTable": "Editar tabela",
+  "editTableHint": "Uma linha por linha da tabela, células separadas por \"|\" — a primeira linha é o cabeçalho.",
+  "editCodeBlock": "Editar bloco de código",
+  "codeLanguageLabel": "Linguagem",
 
   "commentsSectionTitle": "Comentários e atividade",
   "commentHint": "Escrever um comentário...",
@@ -86,6 +99,8 @@
   "createNewLabel": "Criar uma nova label",
   "titleFieldLabel": "Título",
   "selectColor": "Selecionar uma cor",
+  "customColor": "Cor personalizada",
+  "useColor": "Usar esta cor",
 
   "addColumnDialogTitle": "Adicionar coluna",
   "addColumnSlotLabel": "+ Adicionar coluna",

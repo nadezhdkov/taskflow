@@ -9,6 +9,35 @@ import '../../models/task.dart';
 /// mostrar a lixeira de excluir só enquanto um card está em arraste.
 final draggingTaskProvider = StateProvider<Task?>((ref) => null);
 
+/// Subprojetos de um board — um board com filhos mostra o seletor de
+/// subprojeto em vez das colunas (ver [BoardState]/`BoardScreen`).
+final boardChildrenProvider = FutureProvider.family<List<Board>, String>((ref, boardId) {
+  return ref.watch(boardRepositoryProvider).getBoards(parentBoardId: boardId);
+});
+
+class SubProjectProgress {
+  final Board board;
+  final int total;
+  final int completed;
+
+  SubProjectProgress({required this.board, required this.total, required this.completed});
+
+  double get ratio => total == 0 ? 0 : completed / total;
+}
+
+final subProjectsProgressProvider = FutureProvider.family<List<SubProjectProgress>, String>((ref, boardId) async {
+  final children = await ref.watch(boardChildrenProvider(boardId).future);
+  final taskRepo = ref.watch(taskRepositoryProvider);
+
+  final progress = <SubProjectProgress>[];
+  for (final child in children) {
+    final tasks = await taskRepo.getTasks(child.id);
+    final completed = tasks.where((t) => t.isCompleted).length;
+    progress.add(SubProjectProgress(board: child, total: tasks.length, completed: completed));
+  }
+  return progress;
+});
+
 class BoardState {
   final Board board;
   final List<TaskColumn> columns;

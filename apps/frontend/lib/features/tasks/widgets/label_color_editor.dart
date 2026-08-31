@@ -5,18 +5,9 @@ import '../../../core/config/l10n_extension.dart';
 import '../../../core/config/providers.dart';
 import '../../../core/theme/taskflow_colors.dart';
 import '../../../core/utils/color_utils.dart';
+import '../../../core/widgets/color_swatch_picker.dart';
 import '../../../models/label.dart';
 import '../task_detail_providers.dart';
-
-/// Paleta livre para labels — exceção explícita ao design system
-/// monocromático, pedida pelo usuário (CLAUDE.md continua valendo pro resto
-/// da UI).
-const List<String> presetLabelColors = [
-  '#4BCE97', '#94C748', '#F5CD47', '#FEA362', '#F87168',
-  '#9F8FEF', '#579DFF', '#60C6D2', '#8590A2', '#E774BB',
-  '#0FA173', '#5C8A00', '#946F00', '#C25100', '#C9372C',
-  '#6E5DC6', '#0C66E4', '#1D7F8C', '#44546F', '#943D73',
-];
 
 class LabelColorEditor extends ConsumerStatefulWidget {
   final String boardId;
@@ -70,26 +61,9 @@ class _LabelColorEditorState extends ConsumerState<LabelColorEditor> {
           const SizedBox(height: 16),
           Text(l10n.selectColor, style: TextStyle(fontSize: 12, color: colors.textSecondary)),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: presetLabelColors.map((hex) {
-              final selected = hex == _selectedColor;
-              return InkWell(
-                onTap: () => setState(() => _selectedColor = hex),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: hexToColor(hex),
-                    borderRadius: BorderRadius.circular(8),
-                    border: selected ? Border.all(color: colors.textPrimary, width: 2) : null,
-                  ),
-                  child: selected ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
-                ),
-              );
-            }).toList(),
+          ColorSwatchPicker(
+            selectedColor: _selectedColor,
+            onChanged: (hex) => setState(() => _selectedColor = hex),
           ),
           const SizedBox(height: 16),
           Row(

@@ -1,11 +1,16 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/l10n_extension.dart';
+import '../../../core/config/providers.dart';
 import '../../../core/theme/taskflow_colors.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../models/column.dart';
 import '../../../models/task.dart';
+import '../../tasks/utils/markdown_task_import.dart';
 import '../board_providers.dart';
 import 'task_card.dart';
 
@@ -37,6 +42,55 @@ class KanbanColumn extends ConsumerWidget {
     );
     if (title == null || title.trim().isEmpty) return;
     await ref.read(boardProvider(boardId).notifier).addTask(column.id, title: title.trim());
+  }
+
+  /// Importa um arquivo `.md` como tarefa nova: título e descrição vêm do
+  /// texto, checkboxes `- [ ]`/`- [x]` viram checklists de verdade. São
+  /// várias chamadas sequenciais (cria a tarefa, depois cada
+  /// checklist/item) — reaproveita a API existente em vez de um endpoint
+  /// bulk, aceitável pro volume de um app pessoal local.
+  Future<void> _importMarkdown(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['md'],
+      withData: true,
+    );
+    final file = result?.files.single;
+    if (file == null || file.bytes == null) return;
+
+    final content = utf8.decode(file.bytes!);
+    final parsed = parseMarkdownTask(
+      content,
+      fallbackTitle: l10n.untitledTask,
+      defaultChecklistTitle: l10n.checklistSectionTitle,
+    );
+
+    messenger.showSnackBar(SnackBar(content: Text(l10n.importingMarkdown), duration: const Duration(seconds: 30)));
+
+    try {
+      final task = await ref.read(taskRepositoryProvider).createTask(
+            boardId,
+            title: parsed.title,
+            description: parsed.descriptionDeltaJson,
+            columnId: column.id,
+          );
+      final checklistRepo = ref.read(checklistRepositoryProvider);
+      for (final group in parsed.checklists) {
+        final checklist = await checklistRepo.createChecklist(task.id, title: group.title);
+        for (final item in group.items) {
+          final created = await checklistRepo.createItem(checklist.id, title: item.title);
+          if (item.done) {
+            await checklistRepo.updateItem(created.id, done: true);
+          }
+        }
+      }
+      ref.invalidate(boardProvider(boardId));
+    } finally {
+      messenger.hideCurrentSnackBar();
+    }
   }
 
   Future<void> _renameColumn(BuildContext context, WidgetRef ref) async {
@@ -124,24 +178,46 @@ class KanbanColumn extends ConsumerWidget {
                               TaskDropZone(boardId: boardId, columnId: column.id, before: tasks[i], after: tasks[i + 1]),
                           ],
                           const SizedBox(height: 8),
-                          InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () => _addTask(context, ref),
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                color: colors.surfaceCard.withValues(alpha: 0.5),
-                                border: Border.all(color: colors.borderSubtle),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  context.l10n.addTask,
-                                  style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => _addTask(context, ref),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    decoration: BoxDecoration(
+                                      color: colors.surfaceCard.withValues(alpha: 0.5),
+                                      border: Border.all(color: colors.borderSubtle),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        context.l10n.addTask,
+                                        style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                              const SizedBox(width: 6),
+                              Tooltip(
+                                message: context.l10n.importMarkdownTooltip,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => _importMarkdown(context, ref),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: colors.surfaceCard.withValues(alpha: 0.5),
+                                      border: Border.all(color: colors.borderSubtle),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(Icons.upload_file_outlined, size: 16, color: colors.textSecondary),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 8),
                           TaskDropZone(boardId: boardId, columnId: column.id, before: tasks.isNotEmpty ? tasks.last : null),
