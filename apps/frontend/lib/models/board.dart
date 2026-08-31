@@ -5,6 +5,7 @@ class Board {
   final String ownerId;
   final String? parentBoardId;
   final String? color;
+  final String? imageUrl;
 
   Board({
     required this.id,
@@ -13,6 +14,7 @@ class Board {
     required this.ownerId,
     this.parentBoardId,
     this.color,
+    this.imageUrl,
   });
 
   factory Board.fromJson(Map<String, dynamic> json) => Board(
@@ -22,6 +24,7 @@ class Board {
         ownerId: json['owner_id'] as String,
         parentBoardId: json['parent_board_id'] as String?,
         color: json['color'] as String?,
+        imageUrl: json['image_url'] as String?,
       );
 
   Map<String, dynamic> toCreateJson() => {

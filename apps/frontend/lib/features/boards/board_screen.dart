@@ -128,7 +128,10 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                   icon: const Icon(Icons.arrow_back),
                   tooltip: context.l10n.backToProjects,
                   color: colors.textSecondary,
-                  onPressed: () => context.go('/dashboard'),
+                  onPressed: () {
+                    final parentBoardId = state.board.parentBoardId;
+                    context.go(parentBoardId != null ? '/boards/$parentBoardId' : '/dashboard');
+                  },
                 ),
                 Expanded(
                   child: Column(

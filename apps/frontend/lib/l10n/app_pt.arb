@@ -94,6 +94,8 @@
   "addAnItem": "Adicionar um item",
 
   "addCover": "+ Adicionar capa",
+  "changeSubProjectImageTooltip": "Trocar imagem",
+  "removeSubProjectImageTooltip": "Remover imagem",
 
   "searchLabelsHint": "Buscar labels",
   "createNewLabel": "Criar uma nova label",

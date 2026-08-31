@@ -264,6 +264,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addCover => '+ Add cover';
 
   @override
+  String get changeSubProjectImageTooltip => 'Change image';
+
+  @override
+  String get removeSubProjectImageTooltip => 'Remove image';
+
+  @override
   String get searchLabelsHint => 'Search labels';
 
   @override

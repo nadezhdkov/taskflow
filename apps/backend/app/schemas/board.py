@@ -29,5 +29,6 @@ class BoardRead(BaseModel):
     owner_id: UUID
     parent_board_id: UUID | None
     color: str | None
+    image_url: str | None
     created_at: datetime
     updated_at: datetime

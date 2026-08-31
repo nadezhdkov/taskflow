@@ -23,6 +23,7 @@ class Board(Base):
         UUID(as_uuid=True), ForeignKey("boards.id", ondelete="CASCADE"), nullable=True, index=True
     )
     color: Mapped[str | None] = mapped_column(String(7), nullable=True)
+    image_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

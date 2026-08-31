@@ -44,4 +44,23 @@ class BoardRepository {
   }
 
   Future<void> deleteBoard(String id) => _api.delete('/boards/$id');
+
+  Future<Board> uploadImage(
+    String id, {
+    required List<int> bytes,
+    required String filename,
+    required String contentType,
+  }) async {
+    final data = await _api.postMultipart(
+      '/boards/$id/image',
+      fieldName: 'file',
+      bytes: bytes,
+      filename: filename,
+      contentType: contentType,
+    ) as Map<String, dynamic>;
+    return Board.fromJson(data);
+  }
+
+  Future<Board> removeImage(String id) async =>
+      Board.fromJson(await _api.delete('/boards/$id/image') as Map<String, dynamic>);
 }

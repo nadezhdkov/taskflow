@@ -264,6 +264,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get addCover => '+ Adicionar capa';
 
   @override
+  String get changeSubProjectImageTooltip => 'Trocar imagem';
+
+  @override
+  String get removeSubProjectImageTooltip => 'Remover imagem';
+
+  @override
   String get searchLabelsHint => 'Buscar labels';
 
   @override

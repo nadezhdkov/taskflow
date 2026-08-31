@@ -548,6 +548,18 @@ abstract class AppLocalizations {
   /// **'+ Adicionar capa'**
   String get addCover;
 
+  /// No description provided for @changeSubProjectImageTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar imagem'**
+  String get changeSubProjectImageTooltip;
+
+  /// No description provided for @removeSubProjectImageTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover imagem'**
+  String get removeSubProjectImageTooltip;
+
   /// No description provided for @searchLabelsHint.
   ///
   /// In pt, this message translates to:

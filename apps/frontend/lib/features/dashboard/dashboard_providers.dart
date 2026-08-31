@@ -13,7 +13,10 @@ class DashboardStats {
 }
 
 final todayStatsProvider = FutureProvider<DashboardStats>((ref) async {
-  final tasks = await ref.watch(dailyTaskRepositoryProvider).getToday();
+  final repo = ref.watch(dailyTaskRepositoryProvider);
+  final today = await repo.getToday();
+  final overdue = await repo.getOverdue();
+  final tasks = [...today, ...overdue];
   final completed = tasks.where((t) => t.isCompleted).length;
   return DashboardStats(total: tasks.length, completed: completed, pending: tasks.length - completed);
 });

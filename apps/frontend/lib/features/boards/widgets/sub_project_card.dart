@@ -1,13 +1,22 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/config/l10n_extension.dart';
 import '../../../core/config/providers.dart';
 import '../../../core/theme/taskflow_colors.dart';
 import '../../../core/utils/color_utils.dart';
 import '../../../core/widgets/color_swatch_picker.dart';
 import '../board_providers.dart';
+
+const _imageContentTypeByExtension = {
+  'png': 'image/png',
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'webp': 'image/webp',
+};
 
 /// Card grande de subprojeto — mesma ideia do card de projeto do Dashboard
 /// (`dashboard_screen.dart`), só que maior e com fundo colorido em vez de
@@ -46,11 +55,36 @@ class _SubProjectCardState extends ConsumerState<SubProjectCard> {
     ref.invalidate(boardChildrenProvider(board.parentBoardId!));
   }
 
+  Future<void> _pickAndUploadImage(BuildContext context, WidgetRef ref) async {
+    final board = widget.progress.board;
+    final result = await FilePicker.platform.pickFiles(type: FileType.image, withData: true);
+    final file = result?.files.single;
+    if (file == null || file.bytes == null) return;
+
+    final contentType = _imageContentTypeByExtension[(file.extension ?? '').toLowerCase()];
+    if (contentType == null) return;
+
+    await ref.read(boardRepositoryProvider).uploadImage(
+          board.id,
+          bytes: file.bytes!,
+          filename: file.name,
+          contentType: contentType,
+        );
+    ref.invalidate(boardChildrenProvider(board.parentBoardId!));
+  }
+
+  Future<void> _removeImage(WidgetRef ref) async {
+    final board = widget.progress.board;
+    await ref.read(boardRepositoryProvider).removeImage(board.id);
+    ref.invalidate(boardChildrenProvider(board.parentBoardId!));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final board = widget.progress.board;
     final color = board.color != null ? hexToColor(board.color!) : TaskFlowColors.priorityNormal;
+    final hasImage = board.imageUrl != null;
 
     return SizedBox(
       width: 320,
@@ -64,11 +98,20 @@ class _SubProjectCardState extends ConsumerState<SubProjectCard> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [color, Color.lerp(color, Colors.black, 0.25)!],
-                ),
+                image: hasImage
+                    ? DecorationImage(
+                        image: NetworkImage('${AppConfig.apiBaseUrl}${board.imageUrl}'),
+                        fit: BoxFit.cover,
+                        colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: 0.35), BlendMode.darken),
+                      )
+                    : null,
+                gradient: hasImage
+                    ? null
+                    : LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [color, Color.lerp(color, Colors.black, 0.25)!],
+                      ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,14 +143,37 @@ class _SubProjectCardState extends ConsumerState<SubProjectCard> {
           Positioned(
             top: 6,
             right: 6,
-            child: Tooltip(
-              message: l10n.deleteProjectTooltip,
-              child: IconButton(
-                icon: const Icon(Icons.delete_outline, size: 18),
-                color: Colors.white,
-                visualDensity: VisualDensity.compact,
-                onPressed: () => _delete(context, ref),
-              ),
+            child: Row(
+              children: [
+                Tooltip(
+                  message: l10n.changeSubProjectImageTooltip,
+                  child: IconButton(
+                    icon: const Icon(Icons.image_outlined, size: 18),
+                    color: Colors.white,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _pickAndUploadImage(context, ref),
+                  ),
+                ),
+                if (hasImage)
+                  Tooltip(
+                    message: l10n.removeSubProjectImageTooltip,
+                    child: IconButton(
+                      icon: const Icon(Icons.hide_image_outlined, size: 18),
+                      color: Colors.white,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _removeImage(ref),
+                    ),
+                  ),
+                Tooltip(
+                  message: l10n.deleteProjectTooltip,
+                  child: IconButton(
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    color: Colors.white,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _delete(context, ref),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
