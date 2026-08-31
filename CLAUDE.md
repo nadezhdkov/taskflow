@@ -2,7 +2,8 @@
 
 > Este arquivo contém o contexto necessário para que o Claude (ou qualquer agente de IA)
 > compreenda o projeto, sua arquitetura, suas regras e saiba como contribuir corretamente.
-> Fonte primária: `docs/PROJECT_SPEC_AND_ARCHITECTURE.md` v1.0.
+> Esta é a fonte primária de verdade do projeto (os documentos de especificação
+> originais em `docs/` foram descontinuados após a estabilização da arquitetura).
 
 ---
 
@@ -78,7 +79,6 @@ taskflow/
 ├── infrastructure/
 │   └── docker/
 │
-├── docs/                       # Especificações e design system
 ├── assets/                     # Logo e recursos visuais
 ├── docker-compose.yml
 ├── .env.example
@@ -271,7 +271,7 @@ Estilo: **line icons monocromáticos** (Material Design Rounded), SVG inline com
 
 ## Tema Flutter (Material 3)
 
-O tema está pré-definido em `docs/PROJECT_SPEC_AND_ARCHITECTURE.md` seção 5. Deve ser implementado em `apps/frontend/lib/core/theme/` e aplicado via `MaterialApp(theme: taskFlowTheme, ...)`. As classes `TaskFlowColors`, `TaskFlowRadius` e a função `priorityColor()` são os tokens canônicos.
+O tema é implementado em `apps/frontend/lib/core/theme/` e aplicado via `MaterialApp(theme: taskFlowTheme, darkTheme: taskFlowDarkTheme, ...)`. As classes `TaskFlowColors` (agora um `ThemeExtension`, com suporte a claro/escuro) e a função `priorityColor()` são os tokens canônicos — ver seção **Paleta de Cores** acima para os valores de referência.
 
 ---
 
@@ -350,10 +350,8 @@ cd apps/frontend && flutter run -d chrome            # http://localhost:3000
 
 | Arquivo | Descrição |
 |---|---|
-| `docs/PROJECT_SPEC_AND_ARCHITECTURE.md` | **Especificação completa consolidada** — fonte primária de verdade |
-| `docs/DESIGN_SYSTEM.md` | Tokens de cor, tipografia, radius e tema Flutter |
-| `docs/TASKFLOW_SPEC.md` | Escopo funcional e roadmap original |
-| `assets/logo_taskflow.png` | Logo oficial do TaskFlow |
+| `README.md` | Visão geral do projeto, stack e guia de execução (inglês) |
+| `assets/logo_light.png` / `assets/logo_dark.png` | Logo oficial do TaskFlow, versões para tema claro/escuro |
 
 ---
 
@@ -363,15 +361,3 @@ Previstos para sincronização em tempo real via WebSocket:
 - `task.created`, `task.updated`, `task.deleted`, `task.moved`
 - `board.updated`
 - `column.created`, `column.updated`, `column.deleted`
-
----
-
-## Divergências Conhecidas do Protótipo HTML
-
-O protótipo HTML estático (`board.html`, `daily.html`, etc.) possui limitações documentadas em `PROJECT_SPEC_AND_ARCHITECTURE.md` seção 3.6. A implementação final deve seguir o **Design System** e as **imagens de referência** como fonte de verdade, não o protótipo. Pontos principais:
-
-1. Ícones SVG devem ser gerados reais (o protótipo não compila o helper `svg()`)
-2. Sidebar: usar **240px** (não 220px do CSS do protótipo)
-3. Logo: usar `assets/logo_taskflow.png` (não o placeholder genérico)
-4. Datas: formato **DD/MM/AAAA** padronizado
-5. Status de tarefa: dinâmico por colunas do board (não enum fixo)
