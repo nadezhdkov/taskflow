@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/l10n_extension.dart';
 import '../../../core/theme/taskflow_colors.dart';
 import '../../../models/checklist.dart';
 import '../task_detail_providers.dart';
@@ -12,15 +13,16 @@ class ChecklistsSection extends ConsumerWidget {
   const ChecklistsSection({super.key, required this.taskId, required this.checklists});
 
   Future<void> _addChecklist(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final controller = TextEditingController();
     final title = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Adicionar checklist'),
-        content: TextField(controller: controller, decoration: const InputDecoration(hintText: 'Título')),
+        title: Text(l10n.addChecklistDialogTitle),
+        content: TextField(controller: controller, decoration: InputDecoration(hintText: l10n.titleHint)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Criar')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(l10n.create)),
         ],
       ),
     );
@@ -30,15 +32,16 @@ class ChecklistsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Checklists', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+        Text(l10n.checklistsTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
         const SizedBox(height: 10),
         ...checklists.map((c) => _ChecklistCard(taskId: taskId, checklist: c)),
         OutlinedButton(
           onPressed: () => _addChecklist(context, ref),
-          child: const Text('+ Adicionar checklist'),
+          child: Text(l10n.addChecklist),
         ),
       ],
     );
@@ -52,15 +55,16 @@ class _ChecklistCard extends ConsumerWidget {
   const _ChecklistCard({required this.taskId, required this.checklist});
 
   Future<void> _addItem(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final controller = TextEditingController();
     final title = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Adicionar item'),
-        content: TextField(controller: controller, decoration: const InputDecoration(hintText: 'Item')),
+        title: Text(l10n.addItemDialogTitle),
+        content: TextField(controller: controller, decoration: InputDecoration(hintText: l10n.itemHint)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Adicionar')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(l10n.add)),
         ],
       ),
     );
@@ -70,6 +74,8 @@ class _ChecklistCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
     final ratio = checklist.totalCount == 0 ? 0.0 : checklist.doneCount / checklist.totalCount;
     final percent = (ratio * 100).round();
 
@@ -77,8 +83,8 @@ class _ChecklistCard extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: TaskFlowColors.surfaceCard,
-        border: Border.all(color: TaskFlowColors.borderSubtle),
+        color: colors.surfaceCard,
+        border: Border.all(color: colors.borderSubtle),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -92,7 +98,7 @@ class _ChecklistCard extends ConsumerWidget {
                 onPressed: () => ref
                     .read(taskDetailNotifierProvider(taskId).notifier)
                     .deleteChecklist(checklist.id),
-                child: const Text('Excluir'),
+                child: Text(l10n.delete),
               ),
             ],
           ),
@@ -101,7 +107,7 @@ class _ChecklistCard extends ConsumerWidget {
               children: [
                 SizedBox(
                   width: 34,
-                  child: Text('$percent%', style: const TextStyle(fontSize: 12, color: TaskFlowColors.textSecondary)),
+                  child: Text('$percent%', style: TextStyle(fontSize: 12, color: colors.textSecondary)),
                 ),
                 Expanded(
                   child: ClipRRect(
@@ -109,8 +115,8 @@ class _ChecklistCard extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: ratio,
                       minHeight: 6,
-                      backgroundColor: TaskFlowColors.borderSubtle,
-                      valueColor: const AlwaysStoppedAnimation(TaskFlowColors.textSecondary),
+                      backgroundColor: colors.borderSubtle,
+                      valueColor: AlwaysStoppedAnimation(colors.textSecondary),
                     ),
                   ),
                 ),
@@ -131,7 +137,7 @@ class _ChecklistCard extends ConsumerWidget {
                       item.title,
                       style: TextStyle(
                         decoration: item.done ? TextDecoration.lineThrough : null,
-                        color: item.done ? TaskFlowColors.textSecondary : TaskFlowColors.textPrimary,
+                        color: item.done ? colors.textSecondary : colors.textPrimary,
                       ),
                     ),
                   ),
@@ -146,7 +152,7 @@ class _ChecklistCard extends ConsumerWidget {
           TextButton.icon(
             onPressed: () => _addItem(context, ref),
             icon: const Icon(Icons.add, size: 16),
-            label: const Text('Adicionar um item'),
+            label: Text(l10n.addAnItem),
           ),
         ],
       ),

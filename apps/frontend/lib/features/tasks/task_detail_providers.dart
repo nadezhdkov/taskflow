@@ -51,11 +51,6 @@ class TaskDetailNotifier extends FamilyAsyncNotifier<Task, String> {
     _applyAndInvalidateBoard(task);
   }
 
-  Future<void> setAssignee(String? userId) async {
-    final task = await ref.read(taskRepositoryProvider).updateTask(arg, assigneeId: userId);
-    _applyAndInvalidateBoard(task);
-  }
-
   Future<void> setLabels(List<String> labelIds) async {
     final task = await ref.read(taskRepositoryProvider).updateTask(arg, labelIds: labelIds);
     _applyAndInvalidateBoard(task);

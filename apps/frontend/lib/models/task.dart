@@ -2,7 +2,6 @@ import 'checklist.dart';
 import 'comment.dart';
 import 'label.dart';
 import 'priority.dart';
-import 'user_profile.dart';
 
 class Task {
   final String id;
@@ -15,7 +14,6 @@ class Task {
   final double position;
   final String? completedAt;
   final String? bannerImageUrl;
-  final UserProfile? assignee;
   final List<TaskLabel> labels;
   final List<Checklist> checklists;
   final List<TaskComment> comments;
@@ -31,7 +29,6 @@ class Task {
     required this.position,
     this.completedAt,
     this.bannerImageUrl,
-    this.assignee,
     this.labels = const [],
     this.checklists = const [],
     this.comments = const [],
@@ -50,7 +47,6 @@ class Task {
         position: position ?? this.position,
         completedAt: completedAt,
         bannerImageUrl: bannerImageUrl,
-        assignee: assignee,
         labels: labels,
         checklists: checklists,
         comments: comments,
@@ -70,9 +66,6 @@ class Task {
         position: (json['position'] as num).toDouble(),
         completedAt: json['completed_at'] as String?,
         bannerImageUrl: json['banner_image_url'] as String?,
-        assignee: json['assignee'] == null
-            ? null
-            : UserProfile.fromJson(json['assignee'] as Map<String, dynamic>),
         labels: json['labels'] == null
             ? const []
             : (json['labels'] as List).map((e) => TaskLabel.fromJson(e as Map<String, dynamic>)).toList(),

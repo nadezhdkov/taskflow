@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/auth/auth_providers.dart';
-import '../../features/boards/board_members_providers.dart';
 import '../../models/board.dart';
-import '../../models/board_invite.dart';
-import '../../models/user_profile.dart';
+import '../config/app_preferences.dart';
+import '../config/l10n_extension.dart';
 import '../config/providers.dart';
 import '../theme/taskflow_colors.dart';
 import 'app_icon.dart';
@@ -17,6 +15,13 @@ const _panelWidth = 260.0;
 final boardsListProvider = FutureProvider<List<Board>>((ref) {
   return ref.watch(boardRepositoryProvider).getBoards();
 });
+
+/// Widgets embutidos via iframe (ver `DrawingCanvas`) são elementos DOM reais
+/// e "comem" cliques por baixo de qualquer overlay Flutter — nenhum Z-order
+/// de widget normal os bloqueia. Telas assim observam este provider e
+/// desligam `pointer-events` no próprio elemento HTML enquanto um menu/painel
+/// do shell estiver aberto por cima.
+final shellOverlayOpenProvider = StateProvider<bool>((ref) => false);
 
 class AppShell extends ConsumerStatefulWidget {
   final Widget child;
@@ -30,15 +35,23 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   bool _menuOpen = false;
-  bool _userMenuOpen = false;
-  bool _notificationsOpen = false;
+  bool _settingsOpen = false;
+
+  void _setMenuOpen(bool open) {
+    setState(() {
+      _menuOpen = open;
+      if (!open) _settingsOpen = false;
+    });
+    ref.read(shellOverlayOpenProvider.notifier).state = open;
+  }
+
+  void _toggleSettings() => setState(() => _settingsOpen = !_settingsOpen);
 
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.toString();
     final boardsAsync = ref.watch(boardsListProvider);
-    final user = ref.watch(authNotifierProvider).valueOrNull?.user;
-    final invitesCount = ref.watch(myInvitesProvider).valueOrNull?.length ?? 0;
+    final colors = TaskFlowColors.of(context);
 
     return Scaffold(
       body: Stack(
@@ -48,17 +61,30 @@ class _AppShellState extends ConsumerState<AppShell> {
               Container(
                 height: 72,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: TaskFlowColors.borderSubtle)),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: colors.borderSubtle)),
                 ),
                 child: Row(
                   children: [
                     _SwitcherButton(
                       open: _menuOpen,
-                      onTap: () => setState(() => _menuOpen = !_menuOpen),
+                      onTap: () => _setMenuOpen(!_menuOpen),
                     ),
                     const SizedBox(width: 14),
-                    Image.asset('assets/logo_taskflow.png', width: 34, height: 34),
+                    Tooltip(
+                      message: context.l10n.goToProjects,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => context.go('/dashboard'),
+                        child: Image.asset(
+                          Theme.of(context).brightness == Brightness.dark
+                              ? 'assets/logo_dark.png'
+                              : 'assets/logo_light.png',
+                          width: 34,
+                          height: 34,
+                        ),
+                      ),
+                    ),
                     const SizedBox(width: 20),
                     for (var i = 0; i < widget.breadcrumb.length; i++) ...[
                       if (i > 0) const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('/')),
@@ -67,9 +93,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: i == widget.breadcrumb.length - 1 ? FontWeight.bold : FontWeight.normal,
-                          color: i == widget.breadcrumb.length - 1
-                              ? TaskFlowColors.textPrimary
-                              : TaskFlowColors.textSecondary,
+                          color: i == widget.breadcrumb.length - 1 ? colors.textPrimary : colors.textSecondary,
                         ),
                       ),
                     ],
@@ -79,17 +103,17 @@ class _AppShellState extends ConsumerState<AppShell> {
                       width: 220,
                       padding: const EdgeInsets.symmetric(horizontal: 11),
                       decoration: BoxDecoration(
-                        border: Border.all(color: TaskFlowColors.borderSubtle),
+                        border: Border.all(color: colors.borderSubtle),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
                         children: [
-                          const AppIcon('search', size: 18, color: TaskFlowColors.textSecondary),
+                          AppIcon('search', size: 18, color: colors.textSecondary),
                           const SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: TextField(
                               decoration: InputDecoration(
-                                hintText: 'Buscar',
+                                hintText: context.l10n.search,
                                 border: InputBorder.none,
                                 isDense: true,
                               ),
@@ -98,38 +122,15 @@ class _AppShellState extends ConsumerState<AppShell> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                             decoration: BoxDecoration(
-                              color: TaskFlowColors.surfaceSubtle,
+                              color: colors.surfaceSubtle,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Ctrl+K',
-                              style: TextStyle(fontSize: 11, color: TaskFlowColors.textSecondary),
+                              style: TextStyle(fontSize: 11, color: colors.textSecondary),
                             ),
                           ),
                         ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    _NotificationBellButton(
-                      count: invitesCount,
-                      open: _notificationsOpen,
-                      onTap: () => setState(() {
-                        _notificationsOpen = !_notificationsOpen;
-                        _userMenuOpen = false;
-                      }),
-                    ),
-                    const SizedBox(width: 12),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(19),
-                      onTap: () => setState(() {
-                        _userMenuOpen = !_userMenuOpen;
-                        _notificationsOpen = false;
-                      }),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: const BoxDecoration(color: Color(0xFFDEDEDE), shape: BoxShape.circle),
-                        child: const Center(child: AppIcon('avatar', size: 25)),
                       ),
                     ),
                   ],
@@ -140,15 +141,11 @@ class _AppShellState extends ConsumerState<AppShell> {
           ),
           // Barreira transparente para fechar qualquer painel aberto ao
           // clicar fora dele.
-          if (_menuOpen || _userMenuOpen || _notificationsOpen)
+          if (_menuOpen)
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() {
-                  _menuOpen = false;
-                  _userMenuOpen = false;
-                  _notificationsOpen = false;
-                }),
+                onTap: () => _setMenuOpen(false),
                 child: Container(color: Colors.transparent),
               ),
             ),
@@ -167,106 +164,35 @@ class _AppShellState extends ConsumerState<AppShell> {
                 child: _SwitcherPanel(
                   location: location,
                   boardsAsync: boardsAsync,
+                  settingsOpen: _settingsOpen,
+                  onToggleSettings: _toggleSettings,
                   onNavigate: (route) {
-                    setState(() => _menuOpen = false);
+                    _setMenuOpen(false);
                     context.go(route);
                   },
                 ),
               ),
             ),
           ),
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            top: _notificationsOpen ? 64 : 54,
-            right: 78,
-            child: AnimatedOpacity(
+          // Flyout lateral de Configurações (tema/idioma), ancorado ao lado do
+          // painel switcher — nunca abre como página própria, só um submenu
+          // aninhado, no estilo do menu de conta do Trello.
+          if (_menuOpen)
+            AnimatedPositioned(
               duration: const Duration(milliseconds: 160),
-              opacity: _notificationsOpen ? 1 : 0,
-              child: IgnorePointer(
-                ignoring: !_notificationsOpen,
-                child: _NotificationsPanel(
-                  onClose: () => setState(() => _notificationsOpen = false),
+              curve: Curves.easeOut,
+              top: _menuOpen ? 64 : 54,
+              left: 20 + _panelWidth + 8,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 160),
+                opacity: _settingsOpen ? 1 : 0,
+                child: IgnorePointer(
+                  ignoring: !_settingsOpen,
+                  child: const _SettingsFlyout(),
                 ),
               ),
             ),
-          ),
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            top: _userMenuOpen ? 64 : 54,
-            right: 20,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 160),
-              opacity: _userMenuOpen ? 1 : 0,
-              child: IgnorePointer(
-                ignoring: !_userMenuOpen,
-                child: _UserMenuPanel(
-                  user: user,
-                  onEditProfile: () {
-                    setState(() => _userMenuOpen = false);
-                    context.go('/settings/profile');
-                  },
-                  onLogout: () {
-                    setState(() => _userMenuOpen = false);
-                    ref.read(authNotifierProvider.notifier).logout();
-                  },
-                ),
-              ),
-            ),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _UserMenuPanel extends StatelessWidget {
-  final UserProfile? user;
-  final VoidCallback onEditProfile;
-  final VoidCallback onLogout;
-
-  const _UserMenuPanel({required this.user, required this.onEditProfile, required this.onLogout});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      elevation: 8,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        width: 220,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: TaskFlowColors.surfaceCard,
-          border: Border.all(color: TaskFlowColors.borderSubtle),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(user?.name ?? '', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 2),
-            Text(user?.email ?? '', style: const TextStyle(fontSize: 12, color: TaskFlowColors.textSecondary)),
-            const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider(height: 1)),
-            InkWell(
-              borderRadius: BorderRadius.circular(9),
-              onTap: onEditProfile,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('Editar perfil', style: TextStyle(fontSize: 14)),
-              ),
-            ),
-            InkWell(
-              borderRadius: BorderRadius.circular(9),
-              onTap: onLogout,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('Sair', style: TextStyle(fontSize: 14)),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -280,8 +206,9 @@ class _SwitcherButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = TaskFlowColors.of(context);
     return Tooltip(
-      message: 'Menu',
+      message: context.l10n.menu,
       child: InkWell(
         borderRadius: BorderRadius.circular(9),
         onTap: onTap,
@@ -289,11 +216,11 @@ class _SwitcherButton extends StatelessWidget {
           width: _switcherSize,
           height: _switcherSize,
           decoration: BoxDecoration(
-            color: open ? TaskFlowColors.surfaceHover : TaskFlowColors.surfaceSubtle,
-            border: Border.all(color: TaskFlowColors.borderSubtle),
+            color: open ? colors.surfaceHover : colors.surfaceSubtle,
+            border: Border.all(color: colors.borderSubtle),
             borderRadius: BorderRadius.circular(9),
           ),
-          child: const Icon(Icons.apps_rounded, size: 21, color: TaskFlowColors.textSecondary),
+          child: Icon(Icons.apps_rounded, size: 21, color: colors.textSecondary),
         ),
       ),
     );
@@ -303,12 +230,22 @@ class _SwitcherButton extends StatelessWidget {
 class _SwitcherPanel extends StatelessWidget {
   final String location;
   final AsyncValue<List<Board>> boardsAsync;
+  final bool settingsOpen;
+  final VoidCallback onToggleSettings;
   final ValueChanged<String> onNavigate;
 
-  const _SwitcherPanel({required this.location, required this.boardsAsync, required this.onNavigate});
+  const _SwitcherPanel({
+    required this.location,
+    required this.boardsAsync,
+    required this.settingsOpen,
+    required this.onToggleSettings,
+    required this.onNavigate,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
     return Material(
       elevation: 8,
       borderRadius: BorderRadius.circular(14),
@@ -317,38 +254,49 @@ class _SwitcherPanel extends StatelessWidget {
         constraints: const BoxConstraints(maxHeight: 460),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: TaskFlowColors.surfaceCard,
-          border: Border.all(color: TaskFlowColors.borderSubtle),
+          color: colors.surfaceCard,
+          border: Border.all(color: colors.borderSubtle),
           borderRadius: BorderRadius.circular(14),
         ),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _NavItem(icon: 'daily', label: 'Visão Diária', route: '/daily', active: location.startsWith('/daily'), onTap: onNavigate),
+              _NavItem(icon: 'daily', label: l10n.navDaily, active: location.startsWith('/daily'), onTap: () => onNavigate('/daily')),
               _NavItem(
                   icon: 'projects',
-                  label: 'Projetos',
-                  route: '/dashboard',
+                  label: l10n.navProjects,
                   active: location == '/dashboard' || location == '/',
-                  onTap: onNavigate),
-              _NavItem(icon: 'history', label: 'Histórico', route: '/history', active: location.startsWith('/history'), onTap: onNavigate),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Divider(height: 1),
+                  onTap: () => onNavigate('/dashboard')),
+              _NavItem(icon: 'history', label: l10n.navHistory, active: location.startsWith('/history'), onTap: () => onNavigate('/history')),
+              _NavItem(icon: 'drawings', label: l10n.navDrawings, active: location.startsWith('/drawings'), onTap: () => onNavigate('/drawings')),
+              _NavItem(
+                icon: 'settings',
+                label: l10n.navSettings,
+                active: settingsOpen,
+                onTap: onToggleSettings,
+                showChevron: true,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Divider(height: 1, color: colors.borderSubtle),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                child: Text('Projetos', style: TextStyle(fontSize: 11, color: TaskFlowColors.textSecondary.withValues(alpha: 0.9))),
+                child: Text(l10n.navProjects,
+                    style: TextStyle(fontSize: 11, color: colors.textSecondary.withValues(alpha: 0.9))),
               ),
               boardsAsync.when(
                 data: (boards) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: boards
                       .map((b) => _ProjectPill(
-                            label: b.name,
+                            board: b,
                             active: location == '/boards/${b.id}',
                             onTap: () => onNavigate('/boards/${b.id}'),
+                            onDeleted: () {
+                              if (location == '/boards/${b.id}') onNavigate('/dashboard');
+                            },
                           ))
                       .toList(),
                 ),
@@ -369,35 +317,37 @@ class _SwitcherPanel extends StatelessWidget {
 class _NavItem extends StatelessWidget {
   final String icon;
   final String label;
-  final String route;
   final bool active;
-  final ValueChanged<String> onTap;
+  final VoidCallback onTap;
+  final bool showChevron;
 
   const _NavItem({
     required this.icon,
     required this.label,
-    required this.route,
     required this.active,
     required this.onTap,
+    this.showChevron = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = TaskFlowColors.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(11),
-      onTap: () => onTap(route),
+      onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 4),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
         decoration: BoxDecoration(
-          color: active ? TaskFlowColors.surfaceHover : null,
+          color: active ? colors.surfaceHover : null,
           borderRadius: BorderRadius.circular(11),
         ),
         child: Row(
           children: [
             AppIcon(icon, size: 22),
             const SizedBox(width: 12),
-            Text(label, style: const TextStyle(fontSize: 15)),
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 15))),
+            if (showChevron) Icon(Icons.chevron_right, size: 18, color: colors.textSecondary),
           ],
         ),
       ),
@@ -405,174 +355,211 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// Sininho de notificações no topbar — hoje só mostra convites pendentes,
-/// mas fica no topbar (não escondido dentro do menu lateral) justamente
-/// para servir de ponto único de notificações no app conforme o app for
-/// ganhando outros tipos no futuro.
-class _NotificationBellButton extends StatelessWidget {
-  final int count;
-  final bool open;
+class _ProjectPill extends ConsumerStatefulWidget {
+  final Board board;
+  final bool active;
   final VoidCallback onTap;
+  final VoidCallback onDeleted;
 
-  const _NotificationBellButton({required this.count, required this.open, required this.onTap});
+  const _ProjectPill({required this.board, required this.active, required this.onTap, required this.onDeleted});
+
+  @override
+  ConsumerState<_ProjectPill> createState() => _ProjectPillState();
+}
+
+class _ProjectPillState extends ConsumerState<_ProjectPill> {
+  bool _confirmingDelete = false;
+
+  Future<void> _confirmDelete() async {
+    await ref.read(boardRepositoryProvider).deleteBoard(widget.board.id);
+    ref.invalidate(boardsListProvider);
+    widget.onDeleted();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'Notificações',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(19),
-        onTap: onTap,
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: open ? TaskFlowColors.surfaceHover : TaskFlowColors.surfaceSubtle,
-            border: Border.all(color: TaskFlowColors.borderSubtle),
-            shape: BoxShape.circle,
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Center(child: Icon(Icons.notifications_outlined, size: 20, color: TaskFlowColors.textSecondary)),
-              if (count > 0)
-                Positioned(
-                  top: -2,
-                  right: -2,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(color: TaskFlowColors.priorityUrgent, borderRadius: BorderRadius.circular(9)),
-                    child: Text('$count', style: const TextStyle(fontSize: 10, color: Colors.white)),
-                  ),
-                ),
-            ],
-          ),
-        ),
+    final colors = TaskFlowColors.of(context);
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 3),
+      decoration: BoxDecoration(
+        color: widget.active ? colors.surfaceHover : null,
+        borderRadius: BorderRadius.circular(9),
       ),
-    );
-  }
-}
-
-class _NotificationsPanel extends ConsumerWidget {
-  final VoidCallback onClose;
-
-  const _NotificationsPanel({required this.onClose});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final invitesAsync = ref.watch(myInvitesProvider);
-
-    return Material(
-      elevation: 8,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        width: 340,
-        constraints: const BoxConstraints(maxHeight: 420),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: TaskFlowColors.surfaceCard,
-          border: Border.all(color: TaskFlowColors.borderSubtle),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Notificações', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-              const SizedBox(height: 12),
-              invitesAsync.when(
-                data: (invites) => invites.isEmpty
-                    ? const Text('Nenhuma notificação por aqui.', style: TextStyle(color: TaskFlowColors.textSecondary))
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: invites.map((i) => _InviteRow(invite: i)).toList(),
-                      ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Text('Erro: $e'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InviteRow extends ConsumerWidget {
-  final BoardInvite invite;
-
-  const _InviteRow({required this.invite});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(invite.board.name, style: const TextStyle(fontWeight: FontWeight.w500)),
-                Text(
-                  'Convite de ${invite.invitedBy.name} — ${_roleLabels[invite.role] ?? invite.role}',
-                  style: const TextStyle(fontSize: 12, color: TaskFlowColors.textSecondary),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(9),
+              onTap: _confirmingDelete ? null : widget.onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Text(
+                  widget.board.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: widget.active ? colors.textPrimary : colors.textSecondary,
+                    fontWeight: widget.active ? FontWeight.w500 : FontWeight.normal,
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
-          TextButton(
-            onPressed: () async {
-              await ref.read(inviteRepositoryProvider).decline(invite.id);
-              ref.invalidate(myInvitesProvider);
-            },
-            child: const Text('Recusar'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              await ref.read(inviteRepositoryProvider).accept(invite.id);
-              ref.invalidate(myInvitesProvider);
-              ref.invalidate(boardsListProvider);
-            },
-            style: FilledButton.styleFrom(backgroundColor: TaskFlowColors.btnPrimaryBg),
-            child: const Text('Aceitar'),
-          ),
+          if (_confirmingDelete) ...[
+            Tooltip(
+              message: context.l10n.cancel,
+              child: IconButton(
+                icon: const Icon(Icons.close, size: 16),
+                visualDensity: VisualDensity.compact,
+                color: colors.textSecondary,
+                onPressed: () => setState(() => _confirmingDelete = false),
+              ),
+            ),
+            Tooltip(
+              message: context.l10n.confirmDelete,
+              child: IconButton(
+                icon: const Icon(Icons.check, size: 16),
+                visualDensity: VisualDensity.compact,
+                color: TaskFlowColors.priorityUrgent,
+                onPressed: _confirmDelete,
+              ),
+            ),
+          ] else
+            Tooltip(
+              message: context.l10n.deleteProject,
+              child: IconButton(
+                icon: const Icon(Icons.delete_outline, size: 16),
+                visualDensity: VisualDensity.compact,
+                color: colors.textSecondary,
+                onPressed: () => setState(() => _confirmingDelete = true),
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-const _roleLabels = {'owner': 'Dono', 'editor': 'Editor', 'viewer': 'Leitor'};
+/// Submenu de Configurações (tema + idioma) — ancorado ao lado do painel
+/// switcher em vez de abrir uma página própria, no mesmo espírito do
+/// flyout "Theme" do menu de conta do Trello.
+class _SettingsFlyout extends ConsumerWidget {
+  const _SettingsFlyout();
 
-class _ProjectPill extends StatelessWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
+    final locale = ref.watch(localeProvider);
+    final themeMode = ref.watch(themeModeProvider);
+
+    return Material(
+      elevation: 8,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: 220,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: colors.surfaceCard,
+          border: Border.all(color: colors.borderSubtle),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _FlyoutSectionLabel(l10n.themeSection),
+            _FlyoutRadioRow<ThemeMode>(
+              value: ThemeMode.light,
+              groupValue: themeMode,
+              label: l10n.themeLight,
+              onTap: () => ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light),
+            ),
+            _FlyoutRadioRow<ThemeMode>(
+              value: ThemeMode.dark,
+              groupValue: themeMode,
+              label: l10n.themeDark,
+              onTap: () => ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark),
+            ),
+            _FlyoutRadioRow<ThemeMode>(
+              value: ThemeMode.system,
+              groupValue: themeMode,
+              label: l10n.themeSystem,
+              onTap: () => ref.read(themeModeProvider.notifier).setThemeMode(ThemeMode.system),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Divider(height: 1, color: colors.borderSubtle),
+            ),
+            _FlyoutSectionLabel(l10n.languageSection),
+            _FlyoutRadioRow<Locale>(
+              value: const Locale('pt', 'BR'),
+              groupValue: locale,
+              label: l10n.languagePtBr,
+              onTap: () => ref.read(localeProvider.notifier).setLocale(const Locale('pt', 'BR')),
+            ),
+            _FlyoutRadioRow<Locale>(
+              value: const Locale('en', 'US'),
+              groupValue: locale,
+              label: l10n.languageEnUs,
+              onTap: () => ref.read(localeProvider.notifier).setLocale(const Locale('en', 'US')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FlyoutSectionLabel extends StatelessWidget {
   final String label;
-  final bool active;
-  final VoidCallback onTap;
 
-  const _ProjectPill({required this.label, required this.active, required this.onTap});
+  const _FlyoutSectionLabel(this.label);
 
   @override
   Widget build(BuildContext context) {
+    final colors = TaskFlowColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.textSecondary),
+      ),
+    );
+  }
+}
+
+class _FlyoutRadioRow<T> extends StatelessWidget {
+  final T value;
+  final T groupValue;
+  final String label;
+  final VoidCallback onTap;
+
+  const _FlyoutRadioRow({
+    required this.value,
+    required this.groupValue,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TaskFlowColors.of(context);
+    final selected = value == groupValue;
     return InkWell(
-      borderRadius: BorderRadius.circular(9),
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 3),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: active ? TaskFlowColors.surfaceHover : null,
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            color: active ? TaskFlowColors.textPrimary : TaskFlowColors.textSecondary,
-            fontWeight: active ? FontWeight.w500 : FontWeight.normal,
-          ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        child: Row(
+          children: [
+            Icon(
+              selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+              size: 18,
+              color: selected ? colors.textPrimary : colors.textSecondary,
+            ),
+            const SizedBox(width: 10),
+            Text(label, style: TextStyle(fontSize: 14, color: colors.textPrimary)),
+          ],
         ),
       ),
     );

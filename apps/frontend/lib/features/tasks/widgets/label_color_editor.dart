@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/l10n_extension.dart';
 import '../../../core/config/providers.dart';
 import '../../../core/theme/taskflow_colors.dart';
 import '../../../core/utils/color_utils.dart';
@@ -55,17 +56,19 @@ class _LabelColorEditorState extends ConsumerState<LabelColorEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Título', style: Theme.of(context).textTheme.labelSmall),
+          Text(l10n.titleFieldLabel, style: Theme.of(context).textTheme.labelSmall),
           const SizedBox(height: 6),
           TextField(controller: _titleController, autofocus: true),
           const SizedBox(height: 16),
-          const Text('Selecionar uma cor', style: TextStyle(fontSize: 12, color: TaskFlowColors.textSecondary)),
+          Text(l10n.selectColor, style: TextStyle(fontSize: 12, color: colors.textSecondary)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -81,7 +84,7 @@ class _LabelColorEditorState extends ConsumerState<LabelColorEditor> {
                   decoration: BoxDecoration(
                     color: hexToColor(hex),
                     borderRadius: BorderRadius.circular(8),
-                    border: selected ? Border.all(color: TaskFlowColors.textPrimary, width: 2) : null,
+                    border: selected ? Border.all(color: colors.textPrimary, width: 2) : null,
                   ),
                   child: selected ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
                 ),
@@ -93,12 +96,12 @@ class _LabelColorEditorState extends ConsumerState<LabelColorEditor> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (widget.existing != null)
-                TextButton(onPressed: _delete, child: const Text('Excluir'))
+                TextButton(onPressed: _delete, child: Text(l10n.delete))
               else
                 const SizedBox.shrink(),
               FilledButton(
                 onPressed: _save,
-                child: Text(widget.existing != null ? 'Salvar' : 'Criar'),
+                child: Text(widget.existing != null ? l10n.save : l10n.create),
               ),
             ],
           ),

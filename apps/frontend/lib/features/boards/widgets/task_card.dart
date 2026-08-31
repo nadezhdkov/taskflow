@@ -25,10 +25,11 @@ class TaskCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = TaskFlowColors.of(context);
     final content = Container(
       decoration: BoxDecoration(
-        color: TaskFlowColors.surfaceCard,
-        border: Border.all(color: TaskFlowColors.borderSubtle),
+        color: colors.surfaceCard,
+        border: Border.all(color: colors.borderSubtle),
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -71,12 +72,11 @@ class TaskCard extends ConsumerWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           decoration: task.isCompleted ? TextDecoration.lineThrough : null,
-                          color:
-                              task.isCompleted ? TaskFlowColors.textSecondary : TaskFlowColors.textPrimary,
+                          color: task.isCompleted ? colors.textSecondary : colors.textPrimary,
                         ),
                       ),
                     ),
-                    const AppIcon('drag', size: 15, color: TaskFlowColors.textSecondary),
+                    AppIcon('drag', size: 15, color: colors.textSecondary),
                   ],
                 ),
                 const SizedBox(height: 9),
@@ -89,45 +89,31 @@ class TaskCard extends ConsumerWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const AppIcon('calendar_small', size: 15, color: TaskFlowColors.textSecondary),
+                          AppIcon('calendar_small', size: 15, color: colors.textSecondary),
                           const SizedBox(width: 4),
                           Text(TaskFlowDateFormat.formatIso(task.dueDate!),
-                              style: const TextStyle(fontSize: 12, color: TaskFlowColors.textSecondary)),
+                              style: TextStyle(fontSize: 12, color: colors.textSecondary)),
                         ],
                       ),
                     if (task.checklistTotalCount > 0)
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const AppIcon('checklist', size: 15, color: TaskFlowColors.textSecondary),
+                          AppIcon('checklist', size: 15, color: colors.textSecondary),
                           const SizedBox(width: 4),
                           Text('${task.checklistDoneCount}/${task.checklistTotalCount}',
-                              style: const TextStyle(fontSize: 12, color: TaskFlowColors.textSecondary)),
+                              style: TextStyle(fontSize: 12, color: colors.textSecondary)),
                         ],
                       ),
                     if (task.comments.isNotEmpty)
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.mode_comment_outlined, size: 14, color: TaskFlowColors.textSecondary),
+                          Icon(Icons.mode_comment_outlined, size: 14, color: colors.textSecondary),
                           const SizedBox(width: 4),
                           Text('${task.comments.length}',
-                              style: const TextStyle(fontSize: 12, color: TaskFlowColors.textSecondary)),
+                              style: TextStyle(fontSize: 12, color: colors.textSecondary)),
                         ],
-                      ),
-                    if (task.assignee != null)
-                      Tooltip(
-                        message: task.assignee!.name,
-                        child: Container(
-                          width: 20,
-                          height: 20,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(color: Color(0xFFDEDEDE), shape: BoxShape.circle),
-                          child: Text(
-                            task.assignee!.name.isNotEmpty ? task.assignee!.name[0].toUpperCase() : '?',
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
-                          ),
-                        ),
                       ),
                   ],
                 ),
@@ -143,6 +129,8 @@ class TaskCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(12),
       child: Draggable<Task>(
         data: task,
+        onDragStarted: () => ref.read(draggingTaskProvider.notifier).state = task,
+        onDragEnd: (_) => ref.read(draggingTaskProvider.notifier).state = null,
         feedback: Material(
           elevation: 4,
           borderRadius: BorderRadius.circular(12),

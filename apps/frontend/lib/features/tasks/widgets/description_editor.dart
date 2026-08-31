@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 
+import '../../../core/config/l10n_extension.dart';
 import '../../../core/theme/taskflow_colors.dart';
 
 /// Editor de texto rico para a descrição da tarefa — guarda o conteúdo como
@@ -62,9 +63,11 @@ class _DescriptionEditorState extends State<DescriptionEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: TaskFlowColors.borderSubtle),
+        border: Border.all(color: colors.borderSubtle),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -100,17 +103,17 @@ class _DescriptionEditorState extends State<DescriptionEditor> {
               controller: _controller,
               focusNode: _focusNode,
               scrollController: _scrollController,
-              config: const QuillEditorConfig(
-                placeholder: 'Adicionar descrição mais detalhada...',
-                padding: EdgeInsets.all(12),
+              config: QuillEditorConfig(
+                placeholder: l10n.descriptionPlaceholder,
+                padding: const EdgeInsets.all(12),
               ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(12, 0, 12, 10),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
             child: Text(
-              'Dica: pressione Enter para novo parágrafo, Shift+Enter para quebra de linha.',
-              style: TextStyle(fontSize: 11, color: TaskFlowColors.textSecondary),
+              l10n.descriptionHint,
+              style: TextStyle(fontSize: 11, color: colors.textSecondary),
             ),
           ),
         ],

@@ -2,10 +2,6 @@ import '../models/priority.dart';
 import '../models/task.dart';
 import '../services/api_client.dart';
 
-/// Sentinela para distinguir "assigneeId não foi passado" de "assigneeId
-/// passado como null" (desatribuir) num PATCH parcial.
-const Object _unset = Object();
-
 class TaskRepository {
   final ApiClient _api;
 
@@ -28,7 +24,6 @@ class TaskRepository {
     String? dueDate,
     required String columnId,
     double? position,
-    String? assigneeId,
   }) async {
     final data = await _api.post('/boards/$boardId/tasks', {
       'title': title,
@@ -37,7 +32,6 @@ class TaskRepository {
       if (dueDate != null) 'due_date': dueDate,
       'column_id': columnId,
       if (position != null) 'position': position,
-      if (assigneeId != null) 'assignee_id': assigneeId,
     }) as Map<String, dynamic>;
     return Task.fromJson(data);
   }
@@ -57,7 +51,6 @@ class TaskRepository {
     double? position,
     bool? completed,
     List<String>? labelIds,
-    Object? assigneeId = _unset,
   }) async {
     final data = await _api.patch('/tasks/$id', {
       if (title != null) 'title': title,
@@ -68,7 +61,6 @@ class TaskRepository {
       if (position != null) 'position': position,
       if (completed != null) 'completed': completed,
       if (labelIds != null) 'label_ids': labelIds,
-      if (!identical(assigneeId, _unset)) 'assignee_id': assigneeId,
     }) as Map<String, dynamic>;
     return Task.fromJson(data);
   }

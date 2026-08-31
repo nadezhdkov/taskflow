@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/l10n_extension.dart';
 import '../../core/theme/taskflow_colors.dart';
 
 /// Stub visual: `activity_logs` é funcionalidade pós-v1.0 na spec
@@ -10,16 +11,17 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Histórico', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w500, letterSpacing: -1.5)),
+          Text(l10n.navHistory, style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w500, letterSpacing: -1.5)),
           const SizedBox(height: 34),
-          const Text('Atividade recente', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
+          Text(l10n.recentActivity, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
           const SizedBox(height: 24),
-          const Text('Em breve.', style: TextStyle(color: TaskFlowColors.textSecondary)),
+          Text(l10n.comingSoon, style: TextStyle(color: TaskFlowColors.of(context).textSecondary)),
         ],
       ),
     );

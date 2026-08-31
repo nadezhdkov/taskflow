@@ -14,6 +14,7 @@ class CompletionCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = TaskFlowColors.of(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -22,9 +23,9 @@ class CompletionCheckbox extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: completed ? TaskFlowColors.textPrimary : Colors.transparent,
+          color: completed ? colors.textPrimary : Colors.transparent,
           border: Border.all(
-            color: completed ? TaskFlowColors.textPrimary : const Color(0xFF9A9AA0),
+            color: completed ? colors.textPrimary : const Color(0xFF9A9AA0),
             width: 1.6,
           ),
         ),

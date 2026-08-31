@@ -1,0 +1,98 @@
+{
+  "@@locale": "en",
+
+  "navDaily": "Daily View",
+  "navProjects": "Projects",
+  "navHistory": "History",
+  "navDrawings": "Drawings",
+  "navSettings": "Settings",
+  "goToProjects": "Go to Projects",
+  "search": "Search",
+  "menu": "Menu",
+  "cancel": "Cancel",
+  "confirmDelete": "Confirm delete",
+  "deleteProject": "Delete project",
+  "breadcrumbOverview": "Overview",
+
+  "backToProjects": "Back to Projects",
+  "loadBoardError": "Error loading board: {error}",
+
+  "newTaskTitle": "New task",
+  "taskTitleHint": "Task title",
+  "create": "Create",
+  "renameColumnTitle": "Rename column",
+  "columnNameHint": "Column name",
+  "save": "Save",
+  "deleteColumnTitle": "Delete column",
+  "deleteColumnWithTasks": "The \"{name}\" column has {count} {count, plural, one{task} other{tasks}}. Deleting the column also deletes those tasks — this can't be undone.",
+  "deleteColumnConfirm": "Are you sure you want to delete the \"{name}\" column? This can't be undone.",
+  "delete": "Delete",
+  "addTask": "+ Add task",
+  "rename": "Rename",
+
+  "goodMorning": "Good morning!",
+  "today": "Today",
+  "tasksLabel": "tasks",
+  "completedLabel": "completed",
+  "pendingLabel": "pending",
+  "myProjects": "My Projects",
+  "newProject": "New project",
+  "boardNameHint": "Board name",
+  "percentComplete": "{percent}% complete",
+  "deleteProjectTooltip": "Delete project",
+  "deleteProjectConfirmTitle": "Delete project?",
+  "deleteProjectConfirmBody": "This will delete \"{name}\" and all its columns and tasks. This can't be undone.",
+  "errorLabel": "Error: {error}",
+
+  "todayHeader": "Today — {date}",
+  "taskCountLabel": "{count, plural, one{{count} task} other{{count} tasks}}",
+  "overdueLabel": "Overdue",
+
+  "recentActivity": "Recent activity",
+  "comingSoon": "Coming soon.",
+
+  "dueDateLabel": "Due Date",
+  "labelsSectionTitle": "Labels",
+  "descriptionSectionTitle": "Description",
+
+  "descriptionPlaceholder": "Add a more detailed description...",
+  "descriptionHint": "Tip: press Enter for a new paragraph, Shift+Enter for a line break.",
+
+  "commentsSectionTitle": "Comments and activity",
+  "commentHint": "Write a comment...",
+  "editedLabel": "(edited)",
+  "edit": "Edit",
+
+  "checklistsTitle": "Checklists",
+  "addChecklist": "+ Add checklist",
+  "addChecklistDialogTitle": "Add checklist",
+  "titleHint": "Title",
+  "addItemDialogTitle": "Add item",
+  "itemHint": "Item",
+  "add": "Add",
+  "addAnItem": "Add an item",
+
+  "addCover": "+ Add cover",
+
+  "searchLabelsHint": "Search labels",
+  "createNewLabel": "Create a new label",
+  "titleFieldLabel": "Title",
+  "selectColor": "Select a color",
+
+  "addColumnDialogTitle": "Add column",
+  "addColumnSlotLabel": "+ Add column",
+
+  "dropToDelete": "Drop to delete",
+  "dragHereToDelete": "Drag here to delete",
+
+  "drawingsWebOnly": "Drawings only work on the Web version.",
+
+  "settingsTitle": "Settings",
+  "languageSection": "Language",
+  "themeSection": "Theme",
+  "languagePtBr": "Português (Brasil)",
+  "languageEnUs": "English (US)",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System"
+}

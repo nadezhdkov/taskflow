@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/l10n_extension.dart';
 import '../../../core/theme/taskflow_colors.dart';
 import '../../../core/utils/color_utils.dart';
 import '../../../models/label.dart';
@@ -48,6 +49,8 @@ class _LabelPickerPopoverState extends ConsumerState<LabelPickerPopover> {
       );
     }
 
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
     final labelsAsync = ref.watch(boardLabelsProvider(widget.boardId));
     // Observa a tarefa "ao vivo" em vez de `widget.task` (que fica congelada
     // no momento em que este diálogo foi aberto) — senão o checkbox só
@@ -61,10 +64,10 @@ class _LabelPickerPopoverState extends ConsumerState<LabelPickerPopover> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Labels', style: TextStyle(fontWeight: FontWeight.w600)),
+          Text(l10n.labelsSectionTitle, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
           TextField(
-            decoration: const InputDecoration(hintText: 'Buscar labels', isDense: true),
+            decoration: InputDecoration(hintText: l10n.searchLabelsHint, isDense: true),
             onChanged: (v) => setState(() => _search = v.toLowerCase()),
           ),
           const SizedBox(height: 10),
@@ -116,16 +119,16 @@ class _LabelPickerPopoverState extends ConsumerState<LabelPickerPopover> {
               padding: EdgeInsets.all(12),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (e, _) => Text('Erro: $e'),
+            error: (e, _) => Text(l10n.errorLabel(e.toString())),
           ),
           const Divider(),
           OutlinedButton(
             onPressed: () => setState(() => _creating = true),
             style: OutlinedButton.styleFrom(
-              backgroundColor: TaskFlowColors.surfaceSubtle,
+              backgroundColor: colors.surfaceSubtle,
               minimumSize: const Size.fromHeight(40),
             ),
-            child: const Text('Criar uma nova label'),
+            child: Text(l10n.createNewLabel),
           ),
         ],
       ),

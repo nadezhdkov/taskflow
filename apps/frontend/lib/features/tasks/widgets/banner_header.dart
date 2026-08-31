@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/config/l10n_extension.dart';
 import '../../../core/theme/taskflow_colors.dart';
 import '../../../models/task.dart';
 import '../task_detail_providers.dart';
@@ -36,16 +37,17 @@ class BannerHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (task.bannerImageUrl == null) {
+      final colors = TaskFlowColors.of(context);
       return InkWell(
         onTap: () => _pickAndUpload(ref),
         child: Container(
           height: 44,
-          decoration: const BoxDecoration(
-            color: TaskFlowColors.surfaceSubtle,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          decoration: BoxDecoration(
+            color: colors.surfaceSubtle,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
           ),
-          child: const Center(
-            child: Text('+ Adicionar capa', style: TextStyle(color: TaskFlowColors.textSecondary)),
+          child: Center(
+            child: Text(context.l10n.addCover, style: TextStyle(color: colors.textSecondary)),
           ),
         ),
       );

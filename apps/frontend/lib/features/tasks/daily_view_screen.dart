@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/l10n_extension.dart';
 import '../../core/config/providers.dart';
 import '../../core/theme/taskflow_colors.dart';
 import '../../core/utils/date_format.dart';
@@ -17,19 +18,22 @@ class DailyViewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final todayAsync = ref.watch(todayTasksProvider);
     final overdueAsync = ref.watch(overdueTasksProvider);
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Hoje — ${TaskFlowDateFormat.format(DateTime.now())}',
+          Text(l10n.todayHeader(TaskFlowDateFormat.format(DateTime.now())),
               style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w500, letterSpacing: -1.5)),
           const SizedBox(height: 10),
           todayAsync.when(
             data: (tasks) => Padding(
               padding: const EdgeInsets.only(bottom: 32),
-              child: Text('${tasks.length} tarefas', style: const TextStyle(fontSize: 18, color: TaskFlowColors.textSecondary)),
+              child: Text(l10n.taskCountLabel(tasks.length),
+                  style: TextStyle(fontSize: 18, color: colors.textSecondary)),
             ),
             loading: () => const SizedBox.shrink(),
             error: (e, _) => const SizedBox.shrink(),
@@ -43,10 +47,10 @@ class DailyViewScreen extends ConsumerWidget {
                 ],
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Text('Erro: $e'),
+              error: (e, _) => Text(l10n.errorLabel(e.toString())),
             ),
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Text('Erro: $e'),
+            error: (e, _) => Text(l10n.errorLabel(e.toString())),
           ),
         ],
       ),
@@ -62,11 +66,13 @@ class _DailyItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
       decoration: BoxDecoration(
-        color: TaskFlowColors.surfaceCard,
+        color: colors.surfaceCard,
         border: Border.all(color: const Color(0xFFD7D7D9)),
         borderRadius: BorderRadius.circular(14),
       ),
@@ -90,10 +96,10 @@ class _DailyItem extends ConsumerWidget {
           Row(
             children: [
               AppIcon(overdue ? 'event_busy' : 'calendar_small',
-                  size: 18, color: overdue ? TaskFlowColors.priorityUrgent : TaskFlowColors.textSecondary),
+                  size: 18, color: overdue ? TaskFlowColors.priorityUrgent : colors.textSecondary),
               const SizedBox(width: 8),
-              Text(overdue ? 'Atrasada' : 'Hoje',
-                  style: TextStyle(color: overdue ? TaskFlowColors.priorityUrgent : TaskFlowColors.textSecondary)),
+              Text(overdue ? l10n.overdueLabel : l10n.today,
+                  style: TextStyle(color: overdue ? TaskFlowColors.priorityUrgent : colors.textSecondary)),
             ],
           ),
         ],

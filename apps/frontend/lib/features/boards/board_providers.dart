@@ -1,13 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/config/providers.dart';
 import '../../models/board.dart';
 import '../../models/column.dart';
 import '../../models/task.dart';
-import '../../services/board_socket.dart';
-import '../auth/auth_providers.dart';
+
+/// Tarefa sendo arrastada no momento (ou `null`) — telas observam isso pra
+/// mostrar a lixeira de excluir só enquanto um card está em arraste.
+final draggingTaskProvider = StateProvider<Task?>((ref) => null);
 
 class BoardState {
   final Board board;
@@ -24,29 +24,9 @@ class BoardState {
 }
 
 class BoardNotifier extends FamilyAsyncNotifier<BoardState, String> {
-  BoardSocket? _socket;
-  StreamSubscription<Map<String, dynamic>>? _socketSub;
-
   @override
   Future<BoardState> build(String boardId) async {
-    ref.onDispose(() {
-      _socketSub?.cancel();
-      _socket?.dispose();
-    });
-    _connectSocket(boardId);
     return _load(boardId);
-  }
-
-  /// Conecta ao board via WebSocket e, ao receber qualquer evento de outro
-  /// colaborador, simplesmente recarrega o board inteiro — mais simples e
-  /// menos propenso a bugs do que reconciliar cada tipo de evento no estado
-  /// otimista já existente, e barato o bastante na escala deste projeto.
-  void _connectSocket(String boardId) {
-    _socket = BoardSocket(
-      boardId: boardId,
-      getAccessToken: () => ref.read(authNotifierProvider).valueOrNull?.accessToken,
-    );
-    _socketSub = _socket!.connect().listen((_) => refresh());
   }
 
   Future<BoardState> _load(String boardId) async {
@@ -137,6 +117,21 @@ class BoardNotifier extends FamilyAsyncNotifier<BoardState, String> {
 
     try {
       await ref.read(columnRepositoryProvider).updateColumn(dragged.id, position: newPosition);
+    } catch (_) {
+      state = AsyncData(previous);
+    }
+  }
+
+  /// Exclusão otimista: some da tela na hora, reverte se a chamada falhar.
+  Future<void> deleteTask(String taskId) async {
+    final previous = state.value;
+    if (previous == null) return;
+
+    final optimisticTasks = previous.tasks.where((t) => t.id != taskId).toList();
+    state = AsyncData(BoardState(board: previous.board, columns: previous.columns, tasks: optimisticTasks));
+
+    try {
+      await ref.read(taskRepositoryProvider).deleteTask(taskId);
     } catch (_) {
       state = AsyncData(previous);
     }

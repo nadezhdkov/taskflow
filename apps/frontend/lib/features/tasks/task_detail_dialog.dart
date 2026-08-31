@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/config/l10n_extension.dart';
 import '../../core/theme/taskflow_colors.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/widgets/date_field.dart';
 import '../../models/task.dart';
 import 'task_detail_providers.dart';
-import 'widgets/assignee_picker.dart';
 import 'widgets/banner_header.dart';
 import 'widgets/checklist_section.dart';
 import 'widgets/comments_section.dart';
@@ -53,34 +53,35 @@ class _TaskDetailDialogState extends ConsumerState<TaskDetailDialog> {
   Widget build(BuildContext context) {
     final taskAsync = ref.watch(taskDetailNotifierProvider(widget.taskId));
     final notifier = ref.read(taskDetailNotifierProvider(widget.taskId).notifier);
+    final colors = TaskFlowColors.of(context);
+    final l10n = context.l10n;
 
     return Dialog(
-      backgroundColor: TaskFlowColors.surfaceBackground,
+      backgroundColor: colors.surfaceBackground,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 768, maxHeight: 860),
+        constraints: const BoxConstraints(maxWidth: 1040, maxHeight: 860),
         child: taskAsync.when(
           data: (task) {
             _syncTitle(task);
             return Column(
-              mainAxisSize: MainAxisSize.min,
               children: [
+                Stack(
+                  children: [
+                    BannerHeader(task: task),
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: _CloseButton(onTap: () => Navigator.of(context).pop()),
+                    ),
+                  ],
+                ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Stack(
-                          children: [
-                            BannerHeader(task: task),
-                            Positioned(
-                              top: 8,
-                              left: 8,
-                              child: _CloseButton(onTap: () => Navigator.of(context).pop()),
-                            ),
-                          ],
-                        ),
-                        Padding(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
                           padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,37 +110,18 @@ class _TaskDetailDialogState extends ConsumerState<TaskDetailDialog> {
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  SizedBox(
-                                    width: 220,
-                                    child: DateField(
-                                      label: 'Data de Vencimento',
-                                      value: task.dueDate != null ? DateTime.parse(task.dueDate!) : null,
-                                      onChanged: (d) => notifier.updateFields(
-                                        dueDate: d != null ? TaskFlowDateFormat.toIso(d) : null,
-                                      ),
-                                    ),
+                              SizedBox(
+                                width: 220,
+                                child: DateField(
+                                  label: l10n.dueDateLabel,
+                                  value: task.dueDate != null ? DateTime.parse(task.dueDate!) : null,
+                                  onChanged: (d) => notifier.updateFields(
+                                    dueDate: d != null ? TaskFlowDateFormat.toIso(d) : null,
                                   ),
-                                  const SizedBox(width: 20),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text('Responsável',
-                                          style: TextStyle(fontSize: 13, color: TaskFlowColors.textSecondary)),
-                                      const SizedBox(height: 4),
-                                      AssigneePicker(
-                                        boardId: widget.boardId,
-                                        taskId: task.id,
-                                        assigneeId: task.assignee?.id,
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                ),
                               ),
                               const SizedBox(height: 20),
-                              const Text('Labels', style: TextStyle(fontSize: 13, color: TaskFlowColors.textSecondary)),
+                              Text(l10n.labelsSectionTitle, style: TextStyle(fontSize: 13, color: colors.textSecondary)),
                               const SizedBox(height: 6),
                               Wrap(
                                 spacing: 8,
@@ -158,7 +140,7 @@ class _TaskDetailDialogState extends ConsumerState<TaskDetailDialog> {
                                 ],
                               ),
                               const SizedBox(height: 20),
-                              const Text('Descrição', style: TextStyle(fontSize: 13, color: TaskFlowColors.textSecondary)),
+                              Text(l10n.descriptionSectionTitle, style: TextStyle(fontSize: 13, color: colors.textSecondary)),
                               const SizedBox(height: 6),
                               DescriptionEditor(
                                 key: ValueKey('desc-${task.id}'),
@@ -167,13 +149,19 @@ class _TaskDetailDialogState extends ConsumerState<TaskDetailDialog> {
                               ),
                               const SizedBox(height: 24),
                               ChecklistsSection(taskId: task.id, checklists: task.checklists),
-                              const SizedBox(height: 24),
-                              CommentsSection(taskId: task.id, comments: task.comments),
                             ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      VerticalDivider(width: 1, thickness: 1, color: colors.borderSubtle),
+                      SizedBox(
+                        width: 300,
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                          child: CommentsSection(taskId: task.id, comments: task.comments),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
