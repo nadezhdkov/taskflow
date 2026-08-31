@@ -1,9 +1,7 @@
-import uuid
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user_id, get_db_session, get_editable_comment, get_editable_task, get_owned_task
+from app.api.deps import get_db_session, get_editable_comment, get_editable_task, get_owned_task
 from app.models.comment import Comment
 from app.models.task import Task
 from app.schemas.comment import CommentCreate, CommentRead, CommentUpdate
@@ -25,9 +23,8 @@ async def create_comment(
     payload: CommentCreate,
     task: Task = Depends(get_editable_task),
     db: AsyncSession = Depends(get_db_session),
-    user_id: uuid.UUID = Depends(get_current_user_id),
 ) -> Comment:
-    return await comment_service.create_comment(db, task.id, user_id, payload)
+    return await comment_service.create_comment(db, task.id, payload)
 
 
 @router.patch("/comments/{comment_id}", response_model=CommentRead)

@@ -15,10 +15,8 @@ async def get_comment(db: AsyncSession, comment_id: uuid.UUID) -> Comment | None
     return await comment_repository.get_by_id(db, comment_id)
 
 
-async def create_comment(
-    db: AsyncSession, task_id: uuid.UUID, author_id: uuid.UUID, payload: CommentCreate
-) -> Comment:
-    comment = Comment(task_id=task_id, author_id=author_id, body=payload.body)
+async def create_comment(db: AsyncSession, task_id: uuid.UUID, payload: CommentCreate) -> Comment:
+    comment = Comment(task_id=task_id, body=payload.body)
     return await comment_repository.create(db, comment)
 
 

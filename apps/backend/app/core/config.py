@@ -19,18 +19,8 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:3000"
 
+    # App de usuário único local — todo recurso pertence a este id fixo.
     default_user_id: UUID = UUID("00000000-0000-0000-0000-000000000001")
-
-    jwt_secret: str = "change-me"
-    jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 15
-    refresh_token_expire_days: int = 30
-
-    google_client_id: str = ""
-    google_client_secret: str = ""
-    github_client_id: str = ""
-    github_client_secret: str = ""
-    oauth_redirect_frontend_url: str = "http://localhost:3000"
 
     uploads_dir: str = "uploads"
     max_upload_size_bytes: int = 5 * 1024 * 1024

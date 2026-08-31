@@ -68,23 +68,13 @@ async def set_completed_at(db: AsyncSession, task: Task, completed_at: object) -
     return task
 
 
-async def set_assignee(db: AsyncSession, task: Task, assignee_id: uuid.UUID | None) -> Task:
-    task.assignee_id = assignee_id
-    await db.commit()
-    await db.refresh(task)
-    return task
-
-
 async def delete(db: AsyncSession, task: Task) -> None:
     await db.delete(task)
     await db.commit()
 
 
 def _assigned_query(user_id: uuid.UUID):
-    # "Minhas tarefas" na Visão Diária agora significa "atribuídas a mim" —
-    # faz sentido num board compartilhado, onde eu posso ter acesso a boards
-    # sem ser o responsável por toda tarefa neles.
-    return select(Task).where(Task.assignee_id == user_id)
+    return select(Task).where(Task.created_by_id == user_id)
 
 
 async def list_today(db: AsyncSession, user_id: uuid.UUID, today: date) -> list[Task]:

@@ -4,7 +4,6 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.task import Priority
-from app.schemas.auth import UserRead
 from app.schemas.checklist import ChecklistRead
 from app.schemas.comment import CommentRead
 from app.schemas.label import LabelRead
@@ -17,7 +16,6 @@ class TaskCreate(BaseModel):
     due_date: date | None = None
     column_id: UUID
     position: float | None = None
-    assignee_id: UUID | None = None
 
 
 class TaskUpdate(BaseModel):
@@ -29,7 +27,6 @@ class TaskUpdate(BaseModel):
     position: float | None = None
     completed: bool | None = None
     label_ids: list[UUID] | None = None
-    assignee_id: UUID | None = None
 
 
 class TaskRead(BaseModel):
@@ -44,7 +41,6 @@ class TaskRead(BaseModel):
     column_id: UUID
     position: float
     created_by_id: UUID
-    assignee: UserRead | None
     completed_at: datetime | None
     banner_image_url: str | None
     created_at: datetime

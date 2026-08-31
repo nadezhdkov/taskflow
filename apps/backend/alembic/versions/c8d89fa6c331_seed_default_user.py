@@ -26,8 +26,8 @@ def upgrade() -> None:
     op.execute(
         sa.text(
             """
-            INSERT INTO users (id, email, password_hash, name, created_at, updated_at)
-            VALUES (CAST(:id AS UUID), 'local@taskflow.dev', 'unused-mvp-placeholder', 'TaskFlow', now(), now())
+            INSERT INTO users (id, name, created_at, updated_at)
+            VALUES (CAST(:id AS UUID), 'TaskFlow', now(), now())
             ON CONFLICT (id) DO NOTHING
             """
         ).bindparams(id=DEFAULT_USER_ID)

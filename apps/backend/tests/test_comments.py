@@ -13,7 +13,7 @@ async def test_create_and_list_comments(client, seeded_user_id):
     task = await _create_task(client)
     resp = await client.post(f"/tasks/{task['id']}/comments", json={"body": "Primeiro comentário"})
     assert resp.status_code == 201
-    assert resp.json()["author"]["id"] == str(seeded_user_id)
+    assert resp.json()["body"] == "Primeiro comentário"
 
     listed = await client.get(f"/tasks/{task['id']}/comments")
     assert len(listed.json()) == 1

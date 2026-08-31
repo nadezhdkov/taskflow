@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_board_as_owner, get_current_user_id, get_db_session, get_owned_board
-from app.core.ws_manager import broadcast_board_event
 from app.models.board import Board
 from app.schemas.board import BoardCreate, BoardRead, BoardUpdate
 from app.services import board_service
@@ -40,9 +39,7 @@ async def update_board(
     board: Board = Depends(get_board_as_owner),
     db: AsyncSession = Depends(get_db_session),
 ) -> Board:
-    board = await board_service.update_board(db, board, payload)
-    await broadcast_board_event(board.id, "board.updated", BoardRead.model_validate(board).model_dump(mode="json"))
-    return board
+    return await board_service.update_board(db, board, payload)
 
 
 @router.delete("/boards/{board_id}", status_code=204)

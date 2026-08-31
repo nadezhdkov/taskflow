@@ -8,7 +8,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
 from app.models.label import task_labels
-from app.models.user import User
 
 
 class Priority(str, enum.Enum):
@@ -40,9 +39,6 @@ class Task(Base):
     created_by_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
     )
-    assignee_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
-    )
 
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -52,7 +48,6 @@ class Task(Base):
     )
 
     column: Mapped["Column"] = relationship(back_populates="tasks")
-    assignee: Mapped["User | None"] = relationship(foreign_keys=[assignee_id], lazy="selectin")
     # lazy="selectin": TaskRead always serializes these, and lazy (default)
     # loading would raise MissingGreenlet if touched outside an awaited
     # query in this async engine — eager-load them on every Task fetch.

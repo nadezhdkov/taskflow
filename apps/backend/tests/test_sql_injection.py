@@ -80,20 +80,6 @@ async def test_checklist_and_item_title_reject_injection(client, seeded_user_id,
 
 
 @pytest.mark.parametrize("payload", PAYLOADS)
-async def test_register_name_rejects_injection(authed_client, payload):
-    resp = await authed_client.post(
-        "/auth/register", json={"email": "injection@example.com", "password": "correct-horse", "name": payload}
-    )
-    assert resp.status_code == 201
-    assert resp.json()["user"]["name"] == payload
-
-    follow_up = await authed_client.get(
-        "/auth/me", headers={"Authorization": f"Bearer {resp.json()['access_token']}"}
-    )
-    assert follow_up.status_code == 200
-
-
-@pytest.mark.parametrize("payload", PAYLOADS)
 async def test_comment_body_rejects_injection(client, seeded_user_id, payload):
     board = (await client.post("/boards", json={"name": "Board"})).json()
     col = (await client.post(f"/boards/{board['id']}/columns", json={"name": "Backlog"})).json()

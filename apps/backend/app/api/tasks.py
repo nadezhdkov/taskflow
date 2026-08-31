@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user_id, get_db_session, get_editable_board, get_editable_task, get_owned_board, get_owned_task
-from app.core.ws_manager import broadcast_board_event
 from app.models.board import Board
 from app.models.task import Task
 from app.schemas.common import Page, SortDir, TaskSortField
@@ -35,9 +34,7 @@ async def create_task(
     db: AsyncSession = Depends(get_db_session),
     user_id: uuid.UUID = Depends(get_current_user_id),
 ) -> Task:
-    task = await task_service.create_task(db, board.id, user_id, payload)
-    await broadcast_board_event(board.id, "task.created", TaskRead.model_validate(task).model_dump(mode="json"))
-    return task
+    return await task_service.create_task(db, board.id, user_id, payload)
 
 
 @router.get("/tasks/{task_id}", response_model=TaskRead)
@@ -51,10 +48,7 @@ async def update_task(
     task: Task = Depends(get_editable_task),
     db: AsyncSession = Depends(get_db_session),
 ) -> Task:
-    task = await task_service.update_task(db, task, payload)
-    event_type = "task.moved" if payload.column_id is not None else "task.updated"
-    await broadcast_board_event(task.board_id, event_type, TaskRead.model_validate(task).model_dump(mode="json"))
-    return task
+    return await task_service.update_task(db, task, payload)
 
 
 @router.delete("/tasks/{task_id}", status_code=204)
@@ -62,6 +56,4 @@ async def delete_task(
     task: Task = Depends(get_editable_task),
     db: AsyncSession = Depends(get_db_session),
 ) -> None:
-    board_id, task_id = task.board_id, task.id
     await task_service.delete_task(db, task)
-    await broadcast_board_event(board_id, "task.deleted", {"id": str(task_id)})
